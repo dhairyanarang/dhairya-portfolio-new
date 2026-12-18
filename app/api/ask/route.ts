@@ -13,6 +13,16 @@ const OPENAI_URL = 'https://api.openai.com/v1/chat/completions'
 
 type ChatMsg = { role: string; content: string }
 
+const GIST_URL = 'https://gist.githubusercontent.com/dhairyanarang/9d4ce39946c6f95e256a0b6baecc84a2/raw/dhairya-context.md'
+async function loadContext() {
+  try {
+    const r = await fetch(GIST_URL, { next: { revalidate: 3600 } })
+    return r.ok ? await r.text() : ''
+  } catch {
+    return ''
+  }
+}
+
 export async function POST(req: Request) {
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) {
@@ -74,7 +84,9 @@ export async function POST(req: Request) {
   }
 
   // ── Main answer (streamed) ──
-  const context = (body.context || '').slice(0, 24000)
+  // The new site's Ask box sends only the conversation, so fetch the résumé
+  // context here (the same Gist the old canvas reads, cached for an hour).
+  const context = (body.context || (await loadContext())).slice(0, 24000)
   const history = (body.messages || []).slice(-12) // keep the last few turns only
 
   const system = `You are the friendly AI assistant on Dhairya Narang's portfolio website. ` +

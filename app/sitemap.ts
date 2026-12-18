@@ -8,10 +8,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/about',
     '/work',
-    '/work/luxury-fitness-app',
-    '/work/onekey',
-    '/work/ono',
-    '/work/myroom',
+    '/work/dmat-prep',
+    '/work/era-fit',
+    '/work/notch',
+    '/work/content-studio',
+    '/contact',
   ]
   const now = new Date()
   return routes.map((path) => ({

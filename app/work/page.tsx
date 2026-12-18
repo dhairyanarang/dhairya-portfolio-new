@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
-import WorkContent from './WorkContent'
+import WorkList from './WorkList'
 
 export const metadata: Metadata = {
-  title: 'Projects — Dhairya Narang',
-  description: 'Selected work — case studies across a variety of industries.',
+  title: 'Work · Dhairya Narang',
+  description: 'Selected work: products I designed, and some I built.',
 }
 
+// WorkContent (old site) is kept in this folder.
 export default function WorkPage() {
-  return <WorkContent />
+  return <WorkList />
 }

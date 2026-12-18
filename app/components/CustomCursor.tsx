@@ -3,17 +3,20 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 
-// The custom green cursor + trailing label, shared across every page EXCEPT home
-// (the home route renders its own, canvas-integrated version inside
-// PortfolioCanvas). Same #cursor-arrow / #cursor-tag markup + globals.css styling
+// The old site's custom green cursor + trailing label. The redesigned pages use
+// native cursors, so this now runs only on the legacy case-study pages listed in
+// LEGACY. Same #cursor-arrow / #cursor-tag markup + globals.css styling
 // so it looks identical everywhere. Elements can set a `data-cursor="…"` label.
+const LEGACY = ['/work/onekey', '/work/ono', '/work/myroom', '/work/luxury-fitness-app']
+
 export default function CustomCursor() {
   const pathname = usePathname()
+  const on = LEGACY.includes(pathname)
   const arrowRef = useRef<HTMLDivElement>(null)
   const tagRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (pathname === '/') return // home handles its own cursor
+    if (!on) return // redesigned pages use native cursors
     // mouse-driven devices only
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const arrow = arrowRef.current
@@ -58,6 +61,7 @@ export default function CustomCursor() {
 
   if (pathname === '/') return null
 
+  if (!on) return null
   return (
     <>
       <div id="cursor-arrow" ref={arrowRef} style={{ opacity: 0 }}>

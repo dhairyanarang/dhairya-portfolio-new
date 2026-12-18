@@ -1,0 +1,60 @@
+/* Lufga (display) is a licensed font from Adam Ladd; files are self-hosted.
+   Fustat (body) comes from Google Fonts. In the Next repo use next/font/local
+   for Lufga and next/font/google for Fustat instead of this file. */
+@font-face { font-family: 'Lufga'; src: url('/fonts/lufga-light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lufga'; src: url('/fonts/lufga-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lufga'; src: url('/fonts/lufga-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lufga'; src: url('/fonts/lufga-semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lufga'; src: url('/fonts/lufga-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lufga'; src: url('/fonts/lufga-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+
+:root {
+  --font-display: 'Lufga', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Fustat Variable', 'Fustat', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Shared top navigation (home board and content pages) */
+.sn-nav { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 6px;
+  background: #fff; border: 1px solid #E6E6E6; border-radius: 14px; z-index: 50;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 18px rgba(0,0,0,.07); font-family: var(--font-body); }
+nav.sn-nav button { height: 34px; padding: 0 14px; border-radius: 9px; font: 500 16px/1 var(--font-body); color: #1C2340;
+  background: none; border: 0; transition: background .15s, color .15s; cursor: pointer !important; }
+nav.sn-nav button:hover { background: #F3F2F7; }
+nav.sn-nav button.on { background: #8549FB; color: #fff; }
+nav.sn-nav button:focus-visible { outline: 2px solid #8549FB; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .sn-nav { top: 12px; padding: 4px; }
+  nav.sn-nav button { height: 32px; padding: 0 9px; font-size: 14px; white-space: nowrap; }
+}
+
+/* Handwritten notes (logo, annotations). Fuzzy Bubbles, Google Fonts, OFL. */
+@font-face { font-family: 'Fuzzy Bubbles'; src: url('/fonts/fuzzy-bubbles-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Fuzzy Bubbles'; src: url('/fonts/fuzzy-bubbles-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+:root { --font-hand: 'Fuzzy Bubbles', 'Comic Sans MS', cursive; }
+
+/* "Hello" in other scripts for the preloader, subset to just those words (Noto, OFL) */
+@font-face { font-family: 'Hello Hi'; src: url('/fonts/hello-hi.woff2') format('woff2'); font-weight: 500; unicode-range: U+0900-097F; }
+@font-face { font-family: 'Hello Kn'; src: url('/fonts/hello-kn.woff2') format('woff2'); font-weight: 500; unicode-range: U+0C80-0CFF; }
+@font-face { font-family: 'Hello Ml'; src: url('/fonts/hello-ml.woff2') format('woff2'); font-weight: 500; unicode-range: U+0D00-0D7F; }
+@font-face { font-family: 'Hello Jp'; src: url('/fonts/hello-jp.woff2') format('woff2'); font-weight: 500; unicode-range: U+3040-30FF; }
+
+/* Logo, top left on every page */
+html body .sn-logo { position: absolute; top: 22px; left: 32px; z-index: 50; font: 700 24px/1 var(--font-hand); color: #8549FB; text-decoration: none; background: none; border: 0; padding: 4px 2px;
+  cursor: pointer !important; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+html body .sn-logo:hover { transform: rotate(-3deg) scale(1.04); }
+@media (max-width: 900px) { html body .sn-logo { display: none; } }
+
+/* hold the home board's entrance animations until the preloader lifts */
+html.pl-on .hc-note p, html.pl-on .hc-note path, html.pl-on .hc-squiggle path, html.pl-on .kc-slot { animation-play-state: paused !important; }
+
+/* Preloader: full purple, "hello" in many languages */
+.pl { position: fixed; inset: 0; z-index: 3000; background: #8549FB; display: grid; place-items: center; will-change: transform; }
+.pl-curve { position: absolute; left: 0; top: calc(100% - 1px); width: 100%; height: 260px; fill: #8549FB; }
+.pl-word { margin: 0; display: flex; align-items: center; gap: 20px; color: #fff; letter-spacing: -0.01em;
+  font: 500 clamp(46px, 7vw, 88px)/1.25 var(--font-display), 'Hello Hi', 'Hello Kn', 'Hello Ml', 'Hello Jp', sans-serif; }
+.pl-word i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.pl-word.first { animation: pl-in .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pl-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* returning visitors: the intro was already seen this session (set before paint) */
+.hello-seen .pl { display: none !important; }
