@@ -79,7 +79,7 @@ export default function WorkList() {
             <section key={p.slug} className="wl-card" style={{ ['--i' as string]: i }} ref={el => { cards.current[i] = el }}>
               <div className="wl-in">
                 <a className="wk-media wl-media" href={`/work/${p.slug}`} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); open(p.slug) }}
-                  style={{ viewTransitionName: `cover-${p.slug}` }} aria-label={`Open the ${p.name} case study`}>
+                  aria-label={`Open the ${p.name} case study`}>
                   <Preview slug={p.slug} />
                   <span className="wk-open">View case study <i aria-hidden="true">→</i></span>
                 </a>

@@ -13,8 +13,6 @@ html:has(.pg-root), body:has(.pg-root) { height: auto; overflow-x: hidden; overf
 .pg-tag.yellow { background: #FFF2C2; color: #7A5A00; }
 .pg-reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
 .pg-reveal.in { opacity: 1; transform: none; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.22,.8,.2,1); }
 
 /* ── Work list ── */
 .wk-head { padding-top: 150px; padding-bottom: 48px; }

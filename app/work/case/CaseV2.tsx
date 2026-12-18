@@ -128,7 +128,7 @@ export default function CaseV2({ slug }: { slug: string }) {
         </div>
       </header>
 
-      <figure className="cv-cover" style={{ viewTransitionName: `cover-${p.slug}` }}>
+      <figure className="cv-cover">
         <div className="cv-cover-in"><Cover slug={p.slug} tint={tint} /></div>
       </figure>
 

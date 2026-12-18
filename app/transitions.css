@@ -1,0 +1,18 @@
+/* Page transitions (see app/lib/go.ts). The current page sinks back and dims;
+   the new page rises from the bottom like a sheet, its top corners flattening
+   as it lands. Timing and shape after ashishtewari.in. */
+::view-transition { background: #121212; }
+::view-transition-group(root) { animation-duration: .9s; }
+::view-transition-old(root) { animation: .9s cubic-bezier(.7, 0, .25, 1) both dn-sink; }
+::view-transition-new(root) { animation: .9s cubic-bezier(.7, 0, .2, 1) both dn-rise; }
+@keyframes dn-sink { from { opacity: 1; transform: none; } to { opacity: .35; transform: translateY(-4%) scale(.94); } }
+@keyframes dn-rise {
+  0% { clip-path: inset(0 round 40px 40px 0 0); transform: translateY(100%); }
+  70% { clip-path: inset(0 round 18px 18px 0 0); }
+  100% { clip-path: inset(0); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: .25s linear both dn-fade; }
+  ::view-transition-new(root) { animation-direction: reverse; }
+}
+@keyframes dn-fade { to { opacity: 0; } }

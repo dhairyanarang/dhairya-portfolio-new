@@ -14,7 +14,7 @@ export type Proto = {
   sampleVideo: boolean    // never on the live site: no placeholder clips
   dock: DockMode          // when the video docks bottom-right on scroll
   formResult: 'normal' | 'error'
-  leaves: boolean         // leaf shadows over the top-right (trial, off)
+  leaves: boolean         // tree shadow across the top-right (on)
   sound: boolean          // wind and birds ambience (on by default)
   aboutVersion: 'current' | 'v2'
   caseVersion: 'current' | 'v2'
@@ -23,7 +23,7 @@ export type Proto = {
 }
 
 const KEY = 'dn-sound-v1'
-const LIVE: Proto = { visitors: 0, showCount: false, sampleVideo: false, dock: 'playing', formResult: 'normal', leaves: false, sound: true, aboutVersion: 'v2', caseVersion: 'v2', notchFrame: 'mac', contactVersion: 'v2' }
+const LIVE: Proto = { visitors: 0, showCount: false, sampleVideo: false, dock: 'playing', formResult: 'normal', leaves: true, sound: true, aboutVersion: 'v2', caseVersion: 'v2', notchFrame: 'mac', contactVersion: 'v2' }
 
 let state: Proto = LIVE
 if (typeof window !== 'undefined') {

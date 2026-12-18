@@ -15,6 +15,7 @@ import SocialRail from './SocialRail'
 import AskBox from './AskBox'
 import { getStroke } from 'perfect-freehand'
 import gsap from 'gsap'
+import { go } from '@/app/lib/go'
 
 /* ───────────── constants ───────────── */
 const GRID = 15          // world px between dots at 100%
@@ -697,7 +698,7 @@ export default function HomeCanvas() {
   }
 
   /* ───── nav actions ───── */
-  const goContact = () => router.push('/contact')
+  const goContact = () => go(router, '/contact')
   const goHome = () => { const f = heroFit(); flyTo(f.cx, f.cy, f.z, 0.8) }
 
   /* ───── render helpers ───── */

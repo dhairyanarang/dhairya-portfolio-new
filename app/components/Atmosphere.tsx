@@ -57,9 +57,11 @@ function roomVerb(ctx: AudioContext) {
   const v = ctx.createConvolver(); v.buffer = buf; return v
 }
 
-// Master level. Measured in Chrome: the mix sits around -31 dBFS (a soft but
-// clearly audible bed on laptop speakers) with bird peaks near -15 dBFS.
-const LEVEL = 6.2
+// Mix, measured in Chrome: the wind and leaves stay a barely-there bed (around
+// -53 dBFS) while the birds are the thing you hear (chirps peaking near -21 dBFS).
+const LEVEL = 1
+const BIRDS = 6.5 // the chirps
+const TREES = 0.55 // wind and leaf rustle, kept faint
 
 // Set while the audio is actually playing, so the sound button can tell a
 // visitor's first click (which starts the sound) from a click that turns it off.
@@ -83,20 +85,22 @@ function start(): Engine {
 
   // wind: two slow, wide bands of pink noise that swell in gusts
   const noise = pinkNoise(ctx)
+  const trees = ctx.createGain(); trees.gain.value = TREES; trees.connect(master)
   const windBands = [{ f: 260, pan: -0.6 }, { f: 340, pan: 0.6 }].map(({ f, pan }) => {
     const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true; src.loopStart = rnd(0, 2)
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.1
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520
     const g = ctx.createGain(); g.gain.value = 0.02
     const p = ctx.createStereoPanner(); p.pan.value = pan
-    src.connect(bp).connect(lp).connect(g).connect(p).connect(master); src.start(0, rnd(0, 5))
+    src.connect(bp).connect(lp).connect(g).connect(p).connect(trees); src.start(0, rnd(0, 5))
     return { bp, g }
   })
-  // leaves: a soft, high rustle that rides the gusts
+  // leaves: a soft rustle that rides the gusts, kept in the mids so it never reads as hiss
   const rs = ctx.createBufferSource(); rs.buffer = noise; rs.loop = true
-  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3800
+  const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1700; hp.Q.value = 0.6
+  const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 3600
   const rg = ctx.createGain(); rg.gain.value = 0.002
-  rs.connect(hp).connect(rg).connect(master); rs.start(0, 2.3)
+  rs.connect(hp).connect(soft).connect(rg).connect(trees); rs.start(0, 2.3)
 
   const gust = () => {
     if (ctx.state !== 'running') { timers.push(window.setTimeout(gust, rnd(6000, 12000))); return }
@@ -115,7 +119,7 @@ function start(): Engine {
   // birds: short phrases from a few directions, softened by distance and a little room
   const verb = roomVerb(ctx), wet = ctx.createGain(); wet.gain.value = 0.32
   const air = ctx.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = 6500
-  const birdBus = ctx.createGain(); birdBus.gain.value = 0.32
+  const birdBus = ctx.createGain(); birdBus.gain.value = 0.32 * BIRDS
   birdBus.connect(air).connect(master); air.connect(verb).connect(wet).connect(master)
 
   const note = (t: number, f0: number, f1: number, f2: number, dur: number, vol: number, pan: number) => {
