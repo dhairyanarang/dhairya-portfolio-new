@@ -224,12 +224,52 @@ export default function ContactV3() {
   )
 }
 
-// "Book a call": the booking calendar (Calendly or Cal.com, set in app/lib/booking.ts),
-// loaded only when this tab is opened so it never slows the page down.
+// "Book a call": the booking calendar (Cal.com or Calendly, set in app/lib/booking.ts),
+// loaded only when this tab is opened so it never slows the page down. Cal.com needs
+// its own embed script (its embed page stays blank in a plain iframe); Calendly
+// works as a plain iframe.
+type CalFn = ((...a: unknown[]) => void) & { loaded?: boolean; ns: Record<string, (...a: unknown[]) => void>; q?: unknown[] }
+function loadCal(): CalFn {
+  const w = window as unknown as { Cal?: CalFn }
+  if (!w.Cal) {
+    // Cal.com's standard loader, queueing calls until embed.js arrives
+    const push = (api: { q: unknown[] }, args: unknown) => { api.q.push(args) }
+    const cal = function (...args: unknown[]) {
+      const c = w.Cal as CalFn & { q: unknown[] }
+      if (!c.loaded) { c.ns = {}; c.q = c.q || []; const sc = document.createElement('script'); sc.src = 'https://app.cal.com/embed/embed.js'; sc.async = true; document.head.appendChild(sc); c.loaded = true }
+      if (args[0] === 'init') {
+        const api = function (...a: unknown[]) { push(api as unknown as { q: unknown[] }, a) } as unknown as ((...a: unknown[]) => void) & { q: unknown[] }
+        api.q = api.q || []
+        const ns = args[1]
+        if (typeof ns === 'string') { c.ns[ns] = c.ns[ns] || api; push(c.ns[ns] as unknown as { q: unknown[] }, args); push(c, ['initNamespace', ns]) } else push(c, args)
+        return
+      }
+      push(c, args)
+    } as unknown as CalFn
+    w.Cal = cal
+  }
+  return w.Cal!
+}
+
 function Booking({ onMessage }: { onMessage: () => void }) {
   const [src, setSrc] = useState('')
   const [loaded, setLoaded] = useState(false)
-  useEffect(() => { setSrc(bookingSrc(location.hostname)) }, [])
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!BOOKING.link) return
+    if (BOOKING.provider === 'calendly') { setSrc(bookingSrc(location.hostname)); return }
+    const el = box.current
+    if (!el) return
+    const calLink = new URL(BOOKING.link).pathname.replace(/^\/|\/$/g, '')
+    const Cal = loadCal()
+    Cal('init', 'intro', { origin: 'https://app.cal.com' })
+    const ns = Cal.ns.intro
+    ns('inline', { elementOrSelector: el, calLink, layout: 'month_view', config: { layout: 'month_view', theme: 'light' } })
+    ns('ui', { theme: 'light', layout: 'month_view', hideEventTypeDetails: false, cssVarsPerTheme: { light: { 'cal-brand': '#8549FB', 'cal-brand-emphasis': '#6B37E8', 'cal-brand-text': '#FFFFFF' } } })
+    ns('on', { action: 'linkReady', callback: () => setLoaded(true) })
+    const t = window.setTimeout(() => setLoaded(true), 6000) // never leave the spinner up
+    return () => { window.clearTimeout(t); el.innerHTML = '' }
+  }, [])
   return (
     <div className="cq-body cq3-book" tabIndex={-1}>
       <h2>Book a call</h2>
@@ -237,7 +277,9 @@ function Booking({ onMessage }: { onMessage: () => void }) {
       {BOOKING.link ? (
         <div className={`cq3-cal${loaded ? ' in' : ''}`}>
           {!loaded && <span className="cq3-cal-wait">Loading the calendar…</span>}
-          {src && <iframe src={src} title="Book a call with Dhairya" loading="lazy" onLoad={() => setLoaded(true)} />}
+          {BOOKING.provider === 'cal'
+            ? <div ref={box} className="cq3-cal-box" />
+            : src && <iframe src={src} title="Book a call with Dhairya" loading="lazy" onLoad={() => setLoaded(true)} />}
         </div>
       ) : (
         <div className="cq3-cal-soon">
