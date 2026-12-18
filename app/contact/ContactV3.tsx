@@ -118,7 +118,6 @@ export default function ContactV3() {
         </div>
 
         <div className="cq-card">
-          {mode === 'message' && phase !== 'sent' && <p className="cq3-note" aria-hidden="true">two minutes, promise<svg viewBox="0 0 40 40"><path d="M8 6c10 2 18 10 20 24m0 0-6-5m6 5 4-7" /></svg></p>}
           <div className="cq3-modes" role="tablist" aria-label="How would you like to get in touch?">
             <i className={`cq3-modes-pill${mode === 'call' ? ' r' : ''}`} aria-hidden="true" />
             <button type="button" role="tab" aria-selected={mode === 'message'} className={mode === 'message' ? 'on' : ''} onClick={() => setMode('message')}>Send a message</button>
