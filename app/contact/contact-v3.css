@@ -70,7 +70,7 @@
    side by side (it needs ~850px; narrower, it stacks every time slot underneath = long scroll) */
 .cq3.cq3-calling .cq-hero { grid-template-columns: minmax(0, 1fr); }
 .cq3.cq3-calling .cq-intro { display: none; }
-.cq3.cq3-calling .cq-card { width: 100%; max-width: 1100px; justify-self: center; animation: cq3-widen .6s cubic-bezier(.22,.8,.2,1) both; }
+.cq3.cq3-calling .cq-card { width: 100%; max-width: 1100px; justify-self: center; }
 .cq3.cq3-calling .cq3-modes { max-width: 420px; }
 .cq3.cq3-calling .cq3-cal, .cq3.cq3-calling .cq3-cal-box { min-height: 600px; }
 .cq3-book .cq-sub a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -99,3 +99,27 @@
   .cq3-note { right: 28px; font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { .cq3-email, .cq3.cq3-calling .cq-card { animation: none; } .cq3-modes-pill { transition: none; } }
+
+/* ── morph between "Send a message" and "Book a call" (see setMode in ContactV3) ──
+   Names are given only while the switch runs, so page-to-page transitions are untouched. */
+html.cq3-vtx .cq3 .cq-card { view-transition-name: cq3-card; }
+html.cq3-vtx .cq3 .cq-intro { view-transition-name: cq3-intro; }
+html.cq3-vtx::view-transition { background: transparent; }
+html.cq3-vtx::view-transition-old(root) { display: none; }
+html.cq3-vtx::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.cq3-vtx .hc-ask { view-transition-name: cq3-ask; }
+html.cq3-vtx::view-transition-group(cq3-ask) { animation: none; }
+html.cq3-vtx::view-transition-old(cq3-ask) { display: none; }
+html.cq3-vtx::view-transition-new(cq3-ask) { animation: none; }
+html.cq3-vtx::view-transition-group(cq3-card) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 30px 60px -40px rgba(0,0,0,.3); }
+html.cq3-vtx::view-transition-image-pair(cq3-card) { isolation: auto; }
+/* content keeps its own size and is clipped by the growing box, instead of being stretched */
+html.cq3-vtx::view-transition-old(cq3-card), html.cq3-vtx::view-transition-new(cq3-card) { width: auto; height: auto; object-fit: none; object-position: left top; mix-blend-mode: normal; }
+html.cq3-vtx::view-transition-old(cq3-card) { animation: cq3-fade-out .22s ease both; }
+html.cq3-vtx::view-transition-new(cq3-card) { animation: cq3-fade-in .38s .18s cubic-bezier(.2, .8, .2, 1) both; }
+html.cq3-vtx::view-transition-old(cq3-intro) { animation: cq3-intro-out .35s cubic-bezier(.4, 0, .2, 1) both; }
+html.cq3-vtx::view-transition-new(cq3-intro) { animation: cq3-intro-in .5s .15s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes cq3-fade-out { to { opacity: 0; } }
+@keyframes cq3-fade-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes cq3-intro-out { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes cq3-intro-in { from { opacity: 0; transform: translateX(-24px); } }

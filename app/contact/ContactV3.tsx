@@ -6,6 +6,7 @@
 // between sending a message and booking a call (app/lib/booking.ts).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { BOOKING, bookingSrc } from '@/app/lib/booking'
 import SiteNav from '@/app/components/SiteNav'
 import SiteFooter from '@/app/components/SiteFooter'
@@ -53,7 +54,20 @@ export default function ContactV3() {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<'form' | 'sending' | 'sent' | 'failed'>('form')
   const [copied, setCopied] = useState(false)
-  const [mode, setMode] = useState<'message' | 'call'>('message')
+  const [mode, setModeState] = useState<'message' | 'call'>('message')
+  // Switching between "Send a message" and "Book a call" morphs the card: it grows (or
+  // shrinks) to its new size and place while the old content fades out and the new fades in,
+  // and the intro slides away (or back). Uses the View Transitions API where the browser has
+  // it (Chrome, Edge, Safari 18+); elsewhere, or with reduced motion, it switches instantly.
+  const setMode = (m: 'message' | 'call') => {
+    if (m === mode) return
+    const html = document.documentElement
+    const vt = (document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }).startViewTransition
+    if (!vt || matchMedia('(prefers-reduced-motion: reduce)').matches || html.classList.contains('cq3-vtx')) { setModeState(m); return }
+    html.classList.add('cq3-vtx', m === 'call' ? 'cq3-to-call' : 'cq3-to-msg')
+    const t = vt.call(document, () => { flushSync(() => setModeState(m)) })
+    t.finished.finally(() => html.classList.remove('cq3-vtx', 'cq3-to-call', 'cq3-to-msg'))
+  }
   const root = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const hp = useRef<HTMLInputElement>(null) // spam trap: hidden from people, bots fill it

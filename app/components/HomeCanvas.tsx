@@ -279,6 +279,24 @@ export default function HomeCanvas() {
 
   const hist = useRef<{ stack: Item[][]; i: number }>({ stack: [[]], i: 0 })
 
+  /* ───── no swipe-to-go-back on the board ─────
+     A two-finger horizontal swipe on a trackpad is the browser's "back" gesture. On the board
+     that swipe should pan the canvas, always: on first load, after coming back from another
+     page, and mid page-transition (when wheel events land on the page itself, not the board).
+     overscroll-behavior-x on the page root turns the gesture off in Chrome, Edge and Safari;
+     the window-level guard catches any horizontal swipe the board's own handler didn't. */
+  useEffect(() => {
+    const html = document.documentElement, body = document.body
+    const prev = [html.style.overscrollBehaviorX, body.style.overscrollBehaviorX]
+    html.style.overscrollBehaviorX = 'none'; body.style.overscrollBehaviorX = 'none'
+    const guard = (e: WheelEvent) => {
+      if (e.defaultPrevented || e.ctrlKey) return
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !(e.target as HTMLElement | null)?.closest?.('.hc-scroll')) e.preventDefault()
+    }
+    window.addEventListener('wheel', guard, { passive: false })
+    return () => { html.style.overscrollBehaviorX = prev[0]; body.style.overscrollBehaviorX = prev[1]; window.removeEventListener('wheel', guard) }
+  }, [])
+
   /* ───── persistence + history ───── */
   useEffect(() => {
     try {
