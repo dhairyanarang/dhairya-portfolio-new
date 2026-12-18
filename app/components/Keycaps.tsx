@@ -5,6 +5,7 @@
 // (no audio files). Links open on release, like a real key.
 
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { RESUME } from '@/app/lib/resume'
 
 type Key = { dx?: number; id: string; label: string; href?: string; note: string; side: 'up' | 'down'; cap: string; top: string; glyph: ReactNode; ink?: string; flat?: boolean }
 
@@ -30,7 +31,7 @@ const KEYS: Key[] = [
   { id: 'be', label: 'Behance', href: 'https://www.behance.net/dhairyanarang36', side: 'up', cap: '#171717', top: 'linear-gradient(160deg, #3A3A3A, #262626)',
     note: 'more visuals over here',
     glyph: <span className="kc-text be">Bē</span> },
-  { id: 'cv', label: 'Download resume', side: 'down', cap: '#4608C1', top: 'linear-gradient(160deg, #8549FB 8%, #5915DF 92%)',
+  { id: 'cv', label: 'Download resume', href: RESUME.ready ? RESUME.url : undefined, side: 'down', cap: '#4608C1', top: 'linear-gradient(160deg, #8549FB 8%, #5915DF 92%)',
     note: 'grab my resume', dx: 16,
     glyph: <svg viewBox="0 0 46 46"><path d="M23 8.625V34.5M12.9375 24.9167L23 34.9792L33.0625 24.9167" fill="none" stroke="#fff" strokeWidth="4.025" strokeLinecap="round" strokeLinejoin="round" /></svg> },
 ]
@@ -73,14 +74,13 @@ export default function Keycaps({ onToast }: { onToast?: (msg: string) => void }
         if (w) w.opener = null
         if (!w) onToast?.(`${k.label} opens here: ${k.href.replace('https://www.', '')}`) // previews may block new tabs
       } else if (k.href) window.location.href = k.href
-      else onToast?.('Resume PDF goes here. Add the file and this key downloads it.')
+      else onToast?.('My resume is getting a quick refresh. Email me and I’ll send it over.')
     }, 140)
   }
 
   return (
     <div className="kc-row" role="group" aria-label="Contact and socials">
-      {/* the resume key shows once it has a file: give the cv entry an href (e.g. '/Dhairya-Narang-Resume.pdf') */}
-      {KEYS.filter(k => k.href).map((k, i) => (
+      {KEYS.map((k, i) => (
         <div key={k.id} className={`kc-slot ${k.side}`} style={{ '--i': i, '--dx': `${k.dx ?? 0}px` } as CSSProperties}>
           <p className="kc-note">{k.note}</p>
           <svg className="kc-arrow" viewBox="0 0 40 40" aria-hidden="true">

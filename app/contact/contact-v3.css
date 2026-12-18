@@ -1,0 +1,78 @@
+/* Contact, iteration 3 (scoped .cq3, on top of contact-v2.css). Calmer, roomier,
+   and in the site's own voice: no mono labels, a polaroid with a handwritten caption. */
+
+/* hero: copy and polaroid left, card right */
+.cq3 .cq-hero { grid-template-columns: minmax(0, 430px) minmax(0, 700px); gap: 80px; padding-top: 148px; }
+.cq3 .cq-intro { position: static; }
+.cq3 .cq-intro h1 { font: 500 clamp(46px, 4.4vw, 64px)/1.04 var(--font-display); letter-spacing: -0.05em; color: var(--ink); }
+.cq3 .cq-intro h1 span { display: block; color: rgba(18,18,18,.4); }
+.cq3 .cq-lead { margin-top: 24px; max-width: 400px; font-size: 18px; line-height: 1.55; }
+
+.cq3-polaroid { width: 270px; margin: 44px 0 0 8px; padding: 12px 12px 0; background: #fff; border-radius: 6px; rotate: -3deg;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 22px 44px -22px rgba(0,0,0,.32); animation: cq-up .9s .2s cubic-bezier(.22,.8,.2,1) both;
+  transition: rotate .45s cubic-bezier(.34,1.56,.64,1); }
+.cq3-polaroid:hover { rotate: -1deg; }
+.cq3-polaroid img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 30%; border-radius: 3px; }
+.cq3-polaroid figcaption { padding: 12px 4px 16px; font: 400 19px/1.2 var(--font-hand); color: #8549FB; text-align: center; }
+
+.cq3-mail { margin: 44px 0 0; font: 400 16px/1.6 var(--font-body); color: #3A3A3A; animation: cq-up .9s .28s cubic-bezier(.22,.8,.2,1) both; }
+.cq3-addr { font: 600 16px/1.4 var(--font-body) !important; color: var(--ink) !important; border-bottom: 1.5px solid currentColor !important; transition: color .2s; }
+.cq3-addr:hover { color: var(--p) !important; }
+.cq3-mail .cq-copied { margin-left: 8px; vertical-align: 2px; }
+.cq3-mail:hover .cq-copied { opacity: 1; transform: none; }
+.cq3-where { margin: 6px 0 0; font: 400 15px/1.5 var(--font-body); color: var(--muted); }
+
+/* the card: taller, more air, a plain progress bar */
+.cq3 .cq-card { border-radius: 28px; min-height: 680px; display: flex; flex-direction: column; }
+.cq3-note { position: absolute; right: 44px; bottom: calc(100% + 6px); margin: 0; font: 400 19px/1 var(--font-hand); color: #8549FB; rotate: -3deg; pointer-events: none; }
+.cq3-note svg { position: absolute; right: -30px; top: 2px; width: 30px; height: 30px; fill: none; stroke: #8549FB; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cq3-progress { padding: 34px 44px 0; }
+.cq3-progress > span { font: 500 14px/1 var(--font-body); color: var(--muted); }
+.cq3-segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+.cq3-segs i { height: 4px; border-radius: 4px; background: #ECECEC; transition: background .45s cubic-bezier(.22,.8,.2,1); }
+.cq3-segs i.on { background: var(--p); }
+.cq3 .cq-body { flex: 1; padding: 34px 44px 36px; }
+.cq3 .cq-body h2 { font-size: 32px; letter-spacing: -0.035em; }
+.cq3 .cq-sub { margin: 12px 0 30px; font-size: 16px; line-height: 1.5; }
+.cq3 .cq-opts { gap: 14px; }
+.cq3 .cq-opt { min-height: 104px; align-content: start; padding: 22px 22px !important; row-gap: 6px; border-radius: 16px; }
+.cq3 .cq-opt b { font-size: 16.5px; }
+.cq3 .cq-opt span { font-size: 14.5px; line-height: 1.5; }
+.cq3 .cq-lab { margin: 30px 0 12px; font-size: 14.5px; }
+.cq3 .cq-lab em { font: italic 400 13px/1 var(--font-body); color: #9A9A9A; }
+.cq3 .cq-sel { min-height: 60px; padding: 10px 18px !important; border-radius: 14px; }
+.cq3 .cq-menu { gap: 8px; margin-top: 8px; }
+.cq3 .cq-menu button { padding: 13px 18px !important; border-radius: 14px; }
+.cq3 .cq-pills { gap: 10px; }
+.cq3 .cq-pill { height: 44px; padding: 0 18px 0 12px !important; font-size: 15px !important; }
+.cq3 .cq-grid { gap: 0 18px; }
+.cq3 .cq-field { margin-bottom: 24px; }
+.cq3 .cq-field .cq-lab { margin: 0 0 10px; }
+.cq3 .cq-field input, .cq3 .cq-field textarea { padding: 16px 18px; border-radius: 14px; font-size: 16px; }
+.cq3 .cq-review > div { grid-template-columns: 120px 1fr auto; padding: 17px 0; }
+.cq3 .cq-review dd { font-size: 16px; }
+.cq3-k { font: 500 14.5px/1.45 var(--font-body); color: var(--muted); }
+.cq3 .cq-small { margin-top: 18px; font-size: 14px; }
+.cq3 .cq-foot { padding: 22px 44px 30px; border-top: 0; }
+.cq3 .cq-done { padding: 72px 48px 56px; }
+
+/* the page ends with the card, so give it room before the footer */
+.cq3 .cq-hero { padding-bottom: 40px; }
+
+@media (max-width: 1100px) {
+  .cq3 .cq-hero { grid-template-columns: 1fr; gap: 64px; }
+  .cq3 .cq-intro { max-width: 640px; }
+}
+@media (max-width: 640px) {
+  .cq3 .cq-hero { padding-top: 100px; gap: 72px; }
+  .cq3-polaroid { width: 220px; margin-top: 36px; }
+  .cq3 .cq-card { min-height: 0; }
+  .cq3-progress { padding: 24px 20px 0; }
+  .cq3 .cq-body { padding: 26px 20px 28px; }
+  .cq3 .cq-body h2 { font-size: 28px; }
+  .cq3 .cq-opt { min-height: 0; }
+  .cq3 .cq-foot { padding: 16px 20px 22px; }
+  .cq3 .cq-review > div { grid-template-columns: 84px 1fr auto; }
+  .cq3-note { right: 28px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .cq3-polaroid, .cq3-mail { animation: none; } }

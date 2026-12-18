@@ -1,0 +1,223 @@
+'use client'
+
+// Contact, iteration 3. Same four-step enquiry as iteration 2 (ContactV2, kept),
+// restyled in the site's own voice: a two-tone headline like About, a polaroid
+// with a handwritten caption like the footer notes, a roomier card with a simple
+// progress bar instead of numbered tabs, and no mono labels, status dot or
+// "what happens next" timeline.
+
+import { useRef, useState, type ReactNode } from 'react'
+import SiteNav from '@/app/components/SiteNav'
+import SiteFooter from '@/app/components/SiteFooter'
+import SocialRail from '@/app/components/SocialRail'
+import AskBox from '@/app/components/AskBox'
+
+const EMAIL = 'dhairyanarang077@gmail.com'
+
+const SERVICES = [
+  { id: 'product', t: 'Product design', d: 'Flows, screens and a clickable prototype for an app or SaaS.' },
+  { id: 'build', t: 'Design and build', d: 'I design it, then build a working version with Claude Code.' },
+  { id: 'redesign', t: 'Redesign', d: 'Make an existing product clearer and easier to use.' },
+  { id: 'system', t: 'Design system', d: 'Components and rules that keep a growing product consistent.' },
+  { id: 'ai', t: 'AI features', d: 'AI workflows and features people understand and trust.' },
+]
+const TYPES = [
+  { t: 'A new product', d: 'From an idea or a rough sketch' },
+  { t: 'An existing product', d: 'Already live, needs to get better' },
+  { t: 'One feature or flow', d: 'A focused piece of a bigger product' },
+  { t: 'Not sure yet', d: 'I’ll suggest a scope' },
+]
+const BUDGET = ['Under $2k', '$2k to $5k', '$5k to $10k', 'Over $10k']
+const WHEN = ['As soon as possible', 'In 1 to 3 months', 'Just planning ahead']
+const STEPS = ['Services', 'Scope', 'Details', 'Review']
+
+type Form = { services: string[]; type: string; budget: string; when: string; name: string; email: string; link: string; note: string }
+const EMPTY: Form = { services: [], type: '', budget: '', when: '', name: '', email: '', link: '', note: '' }
+const okEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+
+function Arrow() {
+  return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+}
+function Check() {
+  return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+}
+
+function Pill({ on, children, onClick }: { on: boolean; children: ReactNode; onClick: () => void }) {
+  return <button type="button" className={`cq-pill${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}><i>{on && <Check />}</i>{children}</button>
+}
+
+export default function ContactV3() {
+  const [f, setF] = useState<Form>(EMPTY)
+  const [step, setStep] = useState(0)
+  const [tried, setTried] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [phase, setPhase] = useState<'form' | 'sending' | 'sent' | 'failed'>('form')
+  const [copied, setCopied] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
+  const hp = useRef<HTMLInputElement>(null) // spam trap: hidden from people, bots fill it
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF(s => ({ ...s, [k]: v }))
+  const toggle = (id: string) => set('services', f.services.includes(id) ? f.services.filter(x => x !== id) : [...f.services, id])
+
+  // what each step needs before Continue
+  const need = [
+    f.services.length ? '' : 'Pick at least one.',
+    '',
+    !f.name.trim() ? 'Add your name.' : !okEmail(f.email) ? 'Add an email I can reply to.' : '',
+    '',
+  ]
+  const go = (n: number) => { setStep(n); setTried(false); setOpen(false); body.current?.focus({ preventScroll: true }) }
+  const next = () => { if (need[step]) { setTried(true); return } if (step < 3) go(step + 1); else send() }
+  const send = async () => {
+    setPhase('sending')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...f,
+          services: f.services.map(id => SERVICES.find(s => s.id === id)?.t ?? id),
+          website: hp.current?.value ?? '',
+        }),
+      })
+      setPhase(res.ok ? 'sent' : 'failed')
+    } catch {
+      setPhase('failed')
+    }
+  }
+
+
+  const copy = () => { navigator.clipboard?.writeText(EMAIL).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1600) }
+  const svcNames = SERVICES.filter(s => f.services.includes(s.id)).map(s => s.t).join(', ')
+  const first = f.name.trim().split(/\s+/)[0]
+
+  const review: [string, ReactNode, number][] = [
+    ['Services', svcNames || '—', 0],
+    ['Project', f.type || '—', 1],
+    ['Budget', f.budget || '—', 1],
+    ['Timeline', f.when || '—', 1],
+    ['From', <>{f.name}<br />{f.email}{f.link && <><br />{f.link}</>}</>, 2],
+    ['Message', f.note || '—', 2],
+  ]
+
+  return (
+    <div className="wk-root cq-root cq3" ref={root}>
+      <div className="wk-frame" aria-hidden="true" />
+      <SiteNav active="contact" />
+
+      <section className="cq-hero">
+        <div className="cq-intro">
+          <h1><span>Got a napkin sketch?</span> Send it over.</h1>
+          <p className="cq-lead">Tell me what you’re making and who it’s for. I read every message myself and write back within a day or two, usually with a few questions.</p>
+          <figure className="cq3-polaroid">
+            <img src="/contact/working.webp" alt="Dhairya at his desk, smiling at his laptop" />
+            <figcaption>me, reading your message</figcaption>
+          </figure>
+          <p className="cq3-mail">Rather write an email?{' '}
+            <button className="cq3-addr" onClick={copy} title="Copy email">{EMAIL}</button>
+            <span className={`cq-copied${copied ? ' on' : ''}`}>{copied ? 'Copied' : 'Copy'}</span>
+          </p>
+          <p className="cq3-where">Based in Delhi, working with teams anywhere.</p>
+        </div>
+
+        <div className="cq-card">
+          <p className="cq3-note" aria-hidden="true">two minutes, promise<svg viewBox="0 0 40 40"><path d="M8 6c10 2 18 10 20 24m0 0-6-5m6 5 4-7" /></svg></p>
+          {phase === 'sent' ? (
+            <div className="cq-done" role="status">
+              <span className="cq-tick"><Check /></span>
+              <h2>Thanks{first ? `, ${first}` : ''}. It’s on its way.</h2>
+              <p>I’ll reply to {f.email || 'your email'} within a day or two. If it’s urgent, write to {EMAIL}.</p>
+              <button className="cq-ghost" onClick={() => { setF(EMPTY); setStep(0); setPhase('form') }}>Send another</button>
+            </div>
+          ) : (<>
+            <div className="cq3-progress" aria-label={`Step ${step + 1} of 4: ${STEPS[step]}`}>
+              <span>Step {step + 1} of 4</span>
+              <div className="cq3-segs" aria-hidden="true">{STEPS.map((x, i) => <i key={x} className={i <= step ? 'on' : ''} />)}</div>
+            </div>
+
+            <div className="cq-body" ref={body} tabIndex={-1} key={step}>
+              {step === 0 && <>
+                <h2>What do you need?</h2>
+                <p className="cq-sub">Choose as many as apply.</p>
+                <div className="cq-opts">
+                  {SERVICES.map(s => (
+                    <button type="button" key={s.id} className={`cq-opt${f.services.includes(s.id) ? ' on' : ''}`} aria-pressed={f.services.includes(s.id)} onClick={() => toggle(s.id)}>
+                      <i className="cq-box">{f.services.includes(s.id) && <Check />}</i>
+                      <b>{s.t}</b><span>{s.d}</span>
+                    </button>
+                  ))}
+                </div>
+              </>}
+
+              {step === 1 && <>
+                <h2>Scope and timing</h2>
+                <p className="cq-sub">A rough idea is fine. Everything gets a clear plan after the first call.</p>
+                <label className="cq-lab">Project</label>
+                <div className={`cq-select${open ? ' open' : ''}`}>
+                  <button type="button" className="cq-sel" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+                    {f.type ? <span><b>{f.type}</b><small>{TYPES.find(t => t.t === f.type)?.d}</small></span> : <span className="ph">Choose a project type</span>}
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+                  </button>
+                  {open && <div className="cq-menu" role="listbox">
+                    {TYPES.map(t => (
+                      <button type="button" role="option" aria-selected={f.type === t.t} key={t.t} className={f.type === t.t ? 'on' : ''} onClick={() => { set('type', t.t); setOpen(false) }}>
+                        <i className="cq-dot" /><span><b>{t.t}</b><small>{t.d}</small></span>
+                      </button>
+                    ))}
+                  </div>}
+                </div>
+                <label className="cq-lab">Budget</label>
+                <div className="cq-pills">{BUDGET.map(b => <Pill key={b} on={f.budget === b} onClick={() => set('budget', b)}>{b}</Pill>)}</div>
+                <label className="cq-lab">Timeline</label>
+                <div className="cq-pills">{WHEN.map(w => <Pill key={w} on={f.when === w} onClick={() => set('when', w)}>{w}</Pill>)}</div>
+              </>}
+
+              {step === 2 && <>
+                <h2>About you</h2>
+                <p className="cq-sub">So I know who to reply to. Fields marked optional can be left blank.</p>
+                <div className="cq-grid">
+                  <label className="cq-field"><span className="cq-lab">Name</span>
+                    <input value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" aria-invalid={tried && !f.name.trim()} className={tried && !f.name.trim() ? 'bad' : ''} /></label>
+                  <label className="cq-field"><span className="cq-lab">Email</span>
+                    <input type="email" value={f.email} onChange={e => set('email', e.target.value)} autoComplete="email" aria-invalid={tried && !okEmail(f.email)} className={tried && !!f.name.trim() && !okEmail(f.email) ? 'bad' : ''} /></label>
+                  <label className="cq-field wide"><span className="cq-lab">Company or a link <em>optional</em></span>
+                    <input value={f.link} onChange={e => set('link', e.target.value)} placeholder="yourcompany.com" /></label>
+                  <label className="cq-field wide"><span className="cq-lab">What’s prompting the project? <em>optional</em></span>
+                    <textarea rows={4} value={f.note} onChange={e => set('note', e.target.value)} placeholder="What’s not working today, and what would a good result look like?" /></label>
+                </div>
+              </>}
+
+              {step === 3 && <>
+                <h2>Check and send</h2>
+                <p className="cq-sub">Here is what I’ll receive. Change anything before you send it.</p>
+                <dl className="cq-review">
+                  {review.map(([k, v, s]) => (
+                    <div key={k}><dt className="cq3-k">{k}</dt><dd>{v}</dd><button type="button" onClick={() => go(s)}>Edit</button></div>
+                  ))}
+                </dl>
+                <p className="cq-small">I use these details only to reply to you.</p>
+                {phase === 'failed' && <p className="cq-err" role="alert">That didn’t send. Try again, or email me at {EMAIL}.</p>}
+              </>}
+            </div>
+
+            <input ref={hp} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
+            <div className="cq-foot">
+              {step > 0 ? <button type="button" className="cq-back" onClick={() => go(step - 1)}><span><Arrow /></span>Back</button> : <span />}
+              <div className="cq-foot-r">
+                {tried && need[step] ? <span className="cq-need" role="alert">{need[step]}</span> : <span />}
+                <button type="button" className={`cq-next${step === 3 ? ' send' : ''}`} onClick={next} disabled={phase === 'sending'}>
+                  {phase === 'sending' ? <>Sending<i className="cq-spin" /></> : <>{step === 3 ? 'Send enquiry' : 'Continue'}<span><Arrow /></span></>}
+                </button>
+              </div>
+            </div>
+          </>)}
+        </div>
+      </section>
+
+
+      <SiteFooter />
+      <SocialRail />
+      <AskBox />
+    </div>
+  )
+}

@@ -18,7 +18,9 @@
 @media (prefers-reduced-motion: reduce) { .lv, .lv-billow { animation: none; opacity: 1; } .lv-billow img { filter: none; } }
 
 /* nav sound toggle: three dots when quiet, three gently moving bars when playing */
-nav.sn-nav .sn-sound, nav.sn-nav .sn-sound:hover, nav.sn-nav .sn-sound:active { display: inline-grid; place-items: center; min-width: 40px; padding: 0 9px; background: none !important; box-shadow: none !important; color: #8E8E8E; transition: color .25s; }
+nav.sn-nav .sn-sound { display: inline-grid; place-items: center; min-width: 40px; padding: 0 9px; background: none !important; box-shadow: none !important; color: #8E8E8E; transition: color .25s; }
+/* hover and press change colour only: changing padding here made the nav shrink on hover */
+nav.sn-nav .sn-sound:hover, nav.sn-nav .sn-sound:active { background: none !important; box-shadow: none !important; }
 nav.sn-nav .sn-sound:hover { color: #3A3A3A; }
 nav.sn-nav .sn-sound.is-playing { color: #2A2A2A; }
 .sn-sound svg { display: block; overflow: visible; }

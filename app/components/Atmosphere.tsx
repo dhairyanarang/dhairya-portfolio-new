@@ -57,11 +57,27 @@ function roomVerb(ctx: AudioContext) {
   const v = ctx.createConvolver(); v.buffer = buf; return v
 }
 
+// Master level. Measured in Chrome: the mix sits around -31 dBFS (a soft but
+// clearly audible bed on laptop speakers) with bird peaks near -15 dBFS.
+const LEVEL = 6.2
+
+// Set while the audio is actually playing, so the sound button can tell a
+// visitor's first click (which starts the sound) from a click that turns it off.
+export const audio = { running: false, startedAt: 0 }
+
 function start(): Engine {
   const ctx = new AudioContext()
   const master = ctx.createGain(); master.gain.value = 0
-  master.connect(ctx.destination)
-  master.gain.setTargetAtTime(0.7, ctx.currentTime, 1.5)
+  // a gentle limiter so nothing can ever spike, whatever the gusts and birds line up
+  const limit = ctx.createDynamicsCompressor()
+  limit.threshold.value = -10; limit.knee.value = 6; limit.ratio.value = 12; limit.attack.value = 0.003; limit.release.value = 0.25
+  master.connect(limit).connect(ctx.destination)
+  master.gain.setTargetAtTime(LEVEL, ctx.currentTime, 1.5)
+  ctx.addEventListener('statechange', () => {
+    const on = ctx.state === 'running'
+    if (on && !audio.running) audio.startedAt = performance.now()
+    audio.running = on
+  })
   const timers: number[] = []
   const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 
@@ -154,14 +170,14 @@ export function Ambience() {
   const { sound } = useProto()
   const eng = useRef<Engine | null>(null)
   useEffect(() => {
-    if (!sound) { eng.current?.stop(); eng.current = null; return }
+    if (!sound) { eng.current?.stop(); eng.current = null; audio.running = false; return }
     const fade = (to: number, t = 0.35) => { const e = eng.current; if (e) e.master.gain.setTargetAtTime(to, e.ctx.currentTime, t) }
     const go = () => {
       if (!pageInView()) return
       if (!eng.current) eng.current = start()
       const e = eng.current
-      if (e.ctx.state === 'suspended') e.ctx.resume().catch(() => {})
-      fade(0.7, 0.8)
+      if (e.ctx.state === 'suspended') { audio.startedAt = performance.now(); e.ctx.resume().catch(() => {}) }
+      fade(LEVEL, 0.8)
     }
     // fade out, then suspend the audio entirely while the page isn't in front of you
     let sleepT = 0
@@ -172,16 +188,18 @@ export function Ambience() {
     }
     const check = () => (pageInView() ? go() : sleep())
     go()
-    // after a reload the browser waits for a click before any sound plays
-    window.addEventListener('pointerdown', go)
-    window.addEventListener('keydown', go)
+    // Browsers never let a page make sound before the visitor's first click, tap or
+    // key press, so the sound starts on that first interaction. Listen in the
+    // capture phase: the home board stops pointer events from bubbling.
+    const GESTURES = ['pointerdown', 'mousedown', 'touchend', 'click', 'keydown'] as const
+    GESTURES.forEach(n => window.addEventListener(n, go, true))
     document.addEventListener('visibilitychange', check)
     window.addEventListener('blur', check)
     window.addEventListener('focus', check)
     window.addEventListener('pagehide', sleep)
     return () => {
       clearTimeout(sleepT)
-      window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go)
+      GESTURES.forEach(n => window.removeEventListener(n, go, true))
       document.removeEventListener('visibilitychange', check)
       window.removeEventListener('blur', check); window.removeEventListener('focus', check); window.removeEventListener('pagehide', sleep)
     }
@@ -232,7 +250,7 @@ export function SoundButton() {
     return () => cancelAnimationFrame(raf)
   }, [sound])
   return (
-    <button type="button" className={`sn-sound${sound ? ' is-playing' : ''}`} onClick={() => setProto({ sound: !sound })}
+    <button type="button" className={`sn-sound${sound ? ' is-playing' : ''}`} onClick={() => { if (sound && performance.now() - audio.startedAt < 800) return; setProto({ sound: !sound }) }}
       aria-pressed={sound} aria-label={sound ? 'Turn ambient sound off' : 'Turn ambient sound on'} title={sound ? 'Sound on' : 'Sound off'}>
       <svg viewBox="0 0 22 16" width="22" height="16" aria-hidden="true">
         {[4, 11, 18].map((x, i) => <rect key={x} ref={el => { bars.current[i] = el }} x={x - 1.5} y={6.5} width={3} height={3} rx={1.5} />)}
