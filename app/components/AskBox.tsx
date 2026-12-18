@@ -46,6 +46,8 @@ export default function AskBox() {
   const convo = useRef<{ role: string; content: string }[]>([])
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const scrimRef = useRef<HTMLDivElement>(null)
+  const shown = open && msgs.length > 0
 
   useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight }, [msgs, busy])
   useEffect(() => {
@@ -53,6 +55,26 @@ export default function AskBox() {
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [open])
+
+  // Focus mode: while a conversation is open, blur the page behind it and keep the page
+  // (or the home board) from scrolling under the blur. Click the blur or press Esc to close.
+  useEffect(() => {
+    if (!shown) return
+    const html = document.documentElement, prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    const el = scrimRef.current
+    const stop = (e: Event) => { e.preventDefault(); e.stopPropagation() }
+    el?.addEventListener('wheel', stop, { passive: false })
+    el?.addEventListener('touchmove', stop, { passive: false })
+    return () => { html.style.overflow = prev; el?.removeEventListener('wheel', stop); el?.removeEventListener('touchmove', stop) }
+  }, [shown])
+
+  const newChat = () => {
+    if (busy) return
+    convo.current = []
+    setMsgs([]); setOpen(false); setQ('')
+    inputRef.current?.focus()
+  }
 
   const patchLast = (p: Partial<Msg>) => setMsgs(m => { const n = [...m]; n[n.length - 1] = { ...n[n.length - 1], ...p }; return n })
 
@@ -87,10 +109,20 @@ export default function AskBox() {
   const last = msgs[msgs.length - 1]
 
   return (
-    <div className={`hc-ask${open && msgs.length ? ' is-open' : ''}`}>
-      {open && msgs.length > 0 && (
+    <>
+    <div ref={scrimRef} className={`hc-ask-scrim${shown ? ' on' : ''}`} aria-hidden="true" onClick={() => setOpen(false)} />
+    <div className={`hc-ask${shown ? ' is-open' : ''}`}>
+      {shown && (
         <div className="hc-ask-panel" role="dialog" aria-label="Ask about Dhairya">
-          <div className="hc-ask-head"><span><i />Ask about Dhairya</span><button aria-label="Close chat" onClick={() => setOpen(false)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+          <div className="hc-ask-head">
+            <span><i />Ask about Dhairya</span>
+            <div className="hc-ask-tools">
+              <button type="button" className="hc-new" onClick={newChat} disabled={busy}>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>New chat
+              </button>
+              <button type="button" aria-label="Close chat" onClick={() => setOpen(false)}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+            </div>
+          </div>
           <div className="hc-ask-list hc-scroll" ref={listRef} aria-live="polite">
             {msgs.map((m, i) => (
               <div key={i} className={`hc-msg ${m.role}`}>
@@ -115,5 +147,6 @@ export default function AskBox() {
         </button>
       </form>
     </div>
+    </>
   )
 }

@@ -4,14 +4,14 @@
 .lv { position: fixed; top: 0; right: 0; width: min(80vw, 1280px); aspect-ratio: 1600 / 1040; z-index: 55; pointer-events: none;
   contain: strict; opacity: 0; animation: lv-in 2.6s ease-out .2s forwards; }
 .lv-sway { position: absolute; inset: -2%; transform-origin: 92% 6%; will-change: transform; backface-visibility: hidden;
-  animation: lv-sway 10s ease-in-out infinite; }
+  animation: lv-sway 7.5s ease-in-out infinite; }
 .lv-sway img { width: 100%; height: 100%; display: block; opacity: .15; }
 @keyframes lv-in { to { opacity: 1; } }
 @keyframes lv-sway {
   0%, 100% { transform: rotate(0deg) translate(0, 0) scale(1); }
-  25% { transform: rotate(-.8deg) translate(-.4%, .3%) scale(1.012); }
-  50% { transform: rotate(.5deg) translate(.3%, -.2%) scale(.996); }
-  75% { transform: rotate(-.3deg) translate(-.2%, .4%) scale(1.016); }
+  25% { transform: rotate(-1deg) translate(-.5%, .35%) scale(1.014); }
+  50% { transform: rotate(.65deg) translate(.35%, -.25%) scale(.995); }
+  75% { transform: rotate(-.4deg) translate(-.25%, .5%) scale(1.018); }
 }
 @media (max-width: 760px) { .lv { width: 130vw; } }
 @media (prefers-reduced-motion: reduce) { .lv, .lv-sway { animation: none; opacity: 1; } }

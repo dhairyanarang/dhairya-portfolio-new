@@ -84,3 +84,16 @@
   font: 500 13px/1 var(--font-body); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .25s; }
 .sr-rail a:hover .sr-tip, .sr-rail a:focus-visible .sr-tip { opacity: 1; translate: 0 -50%; }
 @media (max-width: 900px) { .sr-rail { display: none; } }
+
+/* ── focus mode: while a conversation is open the page behind blurs, and the chat gets more room ── */
+.hc-ask-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(244,244,244,.45); -webkit-backdrop-filter: blur(14px) saturate(1.05); backdrop-filter: blur(14px) saturate(1.05);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s linear .35s; cursor: default !important; }
+.hc-ask-scrim.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .35s ease; }
+:is(.hc-root, .wk-root) .hc-ask.is-open { z-index: 71; }
+:is(.hc-root, .wk-root) .hc-ask.is-open .hc-ask-panel { max-height: min(68vh, 640px); box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 30px 70px -24px rgba(0,0,0,.35); }
+:is(.hc-root, .wk-root) .hc-ask-tools { display: flex; align-items: center; gap: 4px; }
+:is(.hc-root, .wk-root) .hc-ask-head .hc-new { width: auto; height: 32px; padding: 0 12px 0 9px; gap: 6px; display: inline-flex; align-items: center; border-radius: 9px; font: 600 13.5px/1 var(--font-body); color: #444; }
+:is(.hc-root, .wk-root) .hc-ask-head .hc-new svg { width: 16px; height: 16px; }
+:is(.hc-root, .wk-root) .hc-ask-head .hc-new:disabled { opacity: .45; }
+:is(.hc-root, .wk-root) .hc-ask-head button { cursor: pointer !important; }
+@media (prefers-reduced-motion: reduce) { .hc-ask-scrim, .hc-ask-scrim.on { transition: none; } }
