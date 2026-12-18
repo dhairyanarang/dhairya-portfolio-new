@@ -102,7 +102,7 @@ export default function ContactV3() {
   ]
 
   return (
-    <div className="wk-root cq-root cq3" ref={root}>
+    <div className={`wk-root cq-root cq3${mode === 'call' ? ' cq3-calling' : ''}`} ref={root}>
       <div className="wk-frame" aria-hidden="true" />
       <SiteNav active="contact" />
 
@@ -273,7 +273,7 @@ function Booking({ onMessage }: { onMessage: () => void }) {
   return (
     <div className="cq-body cq3-book" tabIndex={-1}>
       <h2>Book a call</h2>
-      <p className="cq-sub">{BOOKING.label}. Pick a time that suits you, and the invite lands in your inbox.</p>
+      <p className="cq-sub">{BOOKING.label}. Pick a time that suits you, and the invite lands in your inbox. Prefer email? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
       {BOOKING.link ? (
         <div className={`cq3-cal${loaded ? ' in' : ''}`}>
           {!loaded && <span className="cq3-cal-wait">Loading the calendar…</span>}

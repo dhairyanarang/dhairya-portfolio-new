@@ -66,6 +66,15 @@
 .cq3-cal-box { width: 100%; min-height: 640px; opacity: 0; transition: opacity .5s; }
 .cq3-cal.in .cq3-cal-box { opacity: 1; }
 .cq3-cal-box iframe { opacity: 1 !important; height: auto; }
+/* Book a call: the card takes the whole row so Cal.com can show details, calendar and times
+   side by side (it needs ~850px; narrower, it stacks every time slot underneath = long scroll) */
+.cq3.cq3-calling .cq-hero { grid-template-columns: minmax(0, 1fr); }
+.cq3.cq3-calling .cq-intro { display: none; }
+.cq3.cq3-calling .cq-card { width: 100%; max-width: 1100px; justify-self: center; animation: cq3-widen .6s cubic-bezier(.22,.8,.2,1) both; }
+.cq3.cq3-calling .cq3-modes { max-width: 420px; }
+.cq3.cq3-calling .cq3-cal, .cq3.cq3-calling .cq3-cal-box { min-height: 600px; }
+.cq3-book .cq-sub a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes cq3-widen { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .cq3-cal-wait { position: absolute; inset: 0; display: grid; place-items: center; font: 500 15px/1 var(--font-body); color: var(--muted); }
 .cq3-cal-soon { margin-top: 8px; padding: 28px; border-radius: 16px; background: #F7F7F7; }
 .cq3-cal-soon p { margin: 0 0 22px; max-width: 460px; font: 400 16px/1.55 var(--font-body); color: #3A3A3A; }
@@ -89,4 +98,4 @@
   .cq3 .cq-review > div { grid-template-columns: 84px 1fr auto; }
   .cq3-note { right: 28px; font-size: 17px; }
 }
-@media (prefers-reduced-motion: reduce) { .cq3-email { animation: none; } .cq3-modes-pill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cq3-email, .cq3.cq3-calling .cq-card { animation: none; } .cq3-modes-pill { transition: none; } }
