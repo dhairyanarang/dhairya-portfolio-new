@@ -14,24 +14,22 @@ const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().sli
 const okEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-// GET /api/contact?check=1 : a setup check that sends nothing. It tells us whether
-// the key is present and whether Resend accepts it. A "sending access" key is
-// refused on the domains list with restricted_api_key, which still proves it is a
-// real key; a wrong key comes back as an invalid key instead.
-export async function GET(req: Request) {
-  if (new URL(req.url).searchParams.get('check') !== '1') return NextResponse.json({ ok: true })
-  const key = process.env.RESEND_API_KEY
-  if (!key) return NextResponse.json({ configured: false })
-  const r = await fetch(`${RESEND_URL}/domains`, { headers: { Authorization: `Bearer ${key}` } })
-  const body = await r.json().catch(() => ({}))
-  const name = (body as { name?: string }).name
-  const valid = r.ok || name === 'restricted_api_key'
-  return NextResponse.json({ configured: true, keyValid: valid, resendStatus: r.status, resendError: valid ? null : name ?? null })
+// A few sends per visitor per 10 minutes is plenty for a real person and stops a bot
+// from flooding the inbox (or using up the Resend quota). Best effort: per server instance.
+const hits = new Map<string, number[]>()
+function allowed(ip: string) {
+  const now = Date.now(), recent = (hits.get(ip) || []).filter(t => now - t < 10 * 60 * 1000)
+  if (recent.length >= 5) { hits.set(ip, recent); return false }
+  recent.push(now); hits.set(ip, recent)
+  if (hits.size > 5000) hits.clear()
+  return true
 }
 
 export async function POST(req: Request) {
   const key = process.env.RESEND_API_KEY
   if (!key) return NextResponse.json({ error: 'Email is not configured.' }, { status: 500 })
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'
+  if (!allowed(ip)) return NextResponse.json({ error: 'Too many messages. Please try again in a few minutes, or email me directly.' }, { status: 429 })
 
   let b: Record<string, unknown>
   try { b = await req.json() } catch { return NextResponse.json({ error: 'Bad request.' }, { status: 400 }) }
