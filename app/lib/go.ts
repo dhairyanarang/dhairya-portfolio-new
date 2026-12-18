@@ -30,7 +30,7 @@ export function go(router: Router, href: string) {
     // (no requestAnimationFrame here: the browser pauses frames while it holds the old picture)
     const finish = () => { window.scrollTo(0, 0); window.setTimeout(resolve, 0) }
     arrived = finish
-    window.setTimeout(() => { if (arrived === finish) { arrived = null; finish() } }, 2500) // never hang
+    window.setTimeout(() => { if (arrived === finish) { arrived = null; finish() } }, 1500) // never hang
     router.push(href)
   }))
   t.finished.finally(() => { busy = false })

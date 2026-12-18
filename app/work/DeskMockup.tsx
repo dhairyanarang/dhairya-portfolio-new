@@ -4,6 +4,7 @@
 // The scenes were generated with the laptop screen as flat chroma green, then the
 // green was removed; `quad` is that screen (tl, tr, br, bl) in % of the scene.
 import { useEffect, useRef } from 'react'
+import PosterVideo from '@/app/components/PosterVideo'
 
 type Q = [number, number][]
 export const MOCKUPS: Record<string, { scene: string; quad: Q; alt: string }> = {
@@ -13,7 +14,7 @@ export const MOCKUPS: Record<string, { scene: string; quad: Q; alt: string }> = 
     quad: [[32.357, 27.246], [67.513, 27.246], [67.708, 59.473], [32.227, 59.668]] },
 }
 
-export default function DeskMockup({ slug, video, poster, play = true }: { slug: string; video?: string; poster?: string; play?: boolean }) {
+export default function DeskMockup({ slug, video, poster, play = true, priority }: { slug: string; video?: string; poster?: string; play?: boolean; priority?: boolean }) {
   const m = MOCKUPS[slug]
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
@@ -30,9 +31,9 @@ export default function DeskMockup({ slug, video, poster, play = true }: { slug:
   return (
     <div className="dk">
       <div className="dk-in">
-        <img className="dk-scene" src={m.scene} alt={m.alt} draggable={false} />
+        <img className="dk-scene" src={m.scene} alt={m.alt} draggable={false} fetchPriority={priority ? 'high' : 'auto'} />
         <div className="dk-screen" style={{ left: `${x0}%`, top: `${y0}%`, width: `${x1 - x0}%`, height: `${y1 - y0}%`, clipPath: `polygon(${poly})` }}>
-          {video ? <video ref={ref} src={video} poster={poster} muted loop playsInline preload="metadata" /> : poster && <img src={poster} alt="" />}
+          {video ? <PosterVideo ref={ref} src={video} poster={poster} priority={priority} /> : poster && <img src={poster} alt="" />}
           <i className="dk-glare" aria-hidden="true" />
         </div>
       </div>

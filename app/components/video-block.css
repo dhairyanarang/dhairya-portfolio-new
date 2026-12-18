@@ -63,3 +63,8 @@
   .vb-time { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .vb-player { animation: none !important; } }
+
+/* PosterVideo: poster image underneath, video fades in once it plays */
+.pv-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-video { position: relative; z-index: 1; opacity: 0; transition: opacity .45s ease; }
+.pv-video.on { opacity: 1; }

@@ -24,7 +24,7 @@ export function LeafShadows() {
 
 /* ---------- ambience ---------- */
 
-type Engine = { ctx: AudioContext; master: GainNode; timers: number[]; stop: () => void }
+type Engine = { ctx: AudioContext; master: GainNode; timers: number[]; stop: () => void; nudge: () => void }
 
 function pinkNoise(ctx: AudioContext, seconds = 6) {
   const len = ctx.sampleRate * seconds, buf = ctx.createBuffer(2, len, ctx.sampleRate)
@@ -135,22 +135,26 @@ function start(): Engine {
     // soft trill
     (t: number, pan: number, vol: number) => { const b = rnd(4200, 5200); for (let i = 0; i < 10; i++) note(t + i * 0.045, b, b * 1.06, b * 0.97, 0.035, vol * 0.55, pan) },
   ]
+  let singT = 0
+  const later = (ms: number) => { clearTimeout(singT); singT = window.setTimeout(sing, ms); timers.push(singT) }
   const sing = () => {
     // while the page is out of view the context is suspended: skip, so birds don't pile up and burst out on return
-    if (ctx.state !== 'running') { timers.push(window.setTimeout(sing, rnd(4000, 11000))); return }
+    if (ctx.state !== 'running') { later(rnd(4000, 11000)); return }
     const t = ctx.currentTime + 0.05, who = Math.floor(Math.random() * singers.length)
     singers[who](t, rnd(-0.8, 0.8), rnd(0.02, 0.05))
     if (Math.random() < 0.2) singers[Math.floor(Math.random() * singers.length)](t + rnd(0.8, 1.6), rnd(-0.8, 0.8), rnd(0.02, 0.05))
-    timers.push(window.setTimeout(sing, rnd(4000, 11000)))
+    later(rnd(4000, 11000))
   }
-  timers.push(window.setTimeout(sing, 1500))
+  // a soft chirp shortly after the sound starts (or wakes up), so it's clear it's on
+  const nudge = () => later(rnd(450, 800))
+  nudge()
 
   const stop = () => {
     timers.forEach(clearTimeout)
     master.gain.setTargetAtTime(0, ctx.currentTime, 0.4)
     window.setTimeout(() => ctx.close().catch(() => {}), 1600)
   }
-  return { ctx, master, timers, stop }
+  return { ctx, master, timers, stop, nudge }
 }
 
 // True only while this page is the one in front of you: the tab is showing AND the
@@ -166,13 +170,23 @@ export function Ambience() {
   useEffect(() => {
     if (!sound) { eng.current?.stop(); eng.current = null; audio.running = false; return }
     const fade = (to: number, t = 0.35) => { const e = eng.current; if (e) e.master.gain.setTargetAtTime(to, e.ctx.currentTime, t) }
+    // The engine is only built inside the visitor's first click, tap or key press
+    // (or once one has happened on this page), so its audio starts running straight
+    // away, the same as turning the sound off and on. A context made before that
+    // would sit suspended, and the first chirp could be up to 11s away.
+    let gestured = !!navigator.userActivation?.hasBeenActive
     const go = () => {
       if (!pageInView()) return
-      if (!eng.current) eng.current = start()
+      if (!eng.current) {
+        if (!gestured) return
+        eng.current = start()
+        audio.startedAt = performance.now()
+      }
       const e = eng.current
-      if (e.ctx.state === 'suspended') { audio.startedAt = performance.now(); e.ctx.resume().catch(() => {}) }
+      if (e.ctx.state === 'suspended') { audio.startedAt = performance.now(); e.ctx.resume().then(() => e.nudge(), () => {}) }
       fade(LEVEL, 0.8)
     }
+    const onGesture = () => { gestured = true; go() }
     // fade out, then suspend the audio entirely while the page isn't in front of you
     let sleepT = 0
     const sleep = () => {
@@ -186,14 +200,14 @@ export function Ambience() {
     // key press, so the sound starts on that first interaction. Listen in the
     // capture phase: the home board stops pointer events from bubbling.
     const GESTURES = ['pointerdown', 'mousedown', 'touchend', 'click', 'keydown'] as const
-    GESTURES.forEach(n => window.addEventListener(n, go, true))
+    GESTURES.forEach(n => window.addEventListener(n, onGesture, true))
     document.addEventListener('visibilitychange', check)
     window.addEventListener('blur', check)
     window.addEventListener('focus', check)
     window.addEventListener('pagehide', sleep)
     return () => {
       clearTimeout(sleepT)
-      GESTURES.forEach(n => window.removeEventListener(n, go, true))
+      GESTURES.forEach(n => window.removeEventListener(n, onGesture, true))
       document.removeEventListener('visibilitychange', check)
       window.removeEventListener('blur', check); window.removeEventListener('focus', check); window.removeEventListener('pagehide', sleep)
     }

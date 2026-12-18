@@ -15,8 +15,9 @@ import { go } from '@/app/lib/go'
 import { PROJECTS, LIST } from './projects'
 import { SHOWCASE } from './showcase'
 import DeskMockup, { MOCKUPS } from './DeskMockup'
+import PosterVideo from '@/app/components/PosterVideo'
 
-function Preview({ slug }: { slug: string }) {
+function Preview({ slug, first }: { slug: string; first?: boolean }) {
   const p = PROJECTS.find(x => x.slug === slug)!
   const l = LIST[slug]
   const ref = useRef<HTMLVideoElement>(null)
@@ -27,8 +28,8 @@ function Preview({ slug }: { slug: string }) {
     io.observe(v)
     return () => io.disconnect()
   }, [])
-  if (MOCKUPS[slug]) return <DeskMockup slug={slug} video={l.video} poster={l.poster} />
-  if (l.video) return <video ref={ref} src={l.video} poster={l.poster} muted loop playsInline preload="metadata" />
+  if (MOCKUPS[slug]) return <DeskMockup slug={slug} video={l.video} poster={l.poster} priority={first} />
+  if (l.video) return <PosterVideo ref={ref} src={l.video} poster={l.poster} priority={first} />
   const Hero = SHOWCASE[p.art].Hero
   return <div className="wk-art"><Hero /></div>
 }
@@ -88,7 +89,7 @@ export default function WorkList() {
               <div className="wl-in">
                 <a className="wk-media wl-media" href={`/work/${p.slug}`} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); open(p.slug) }}
                   aria-label={`Open the ${p.name} case study`}>
-                  <Preview slug={p.slug} />
+                  <Preview slug={p.slug} first={i === 0} />
                   <span className="wk-open">View case study <i aria-hidden="true">→</i></span>
                 </a>
                 <div className="wl-info">

@@ -20,6 +20,7 @@ import { CASES } from '../cases'
 import { Count } from './kit'
 import Iteration from './Iteration'
 import DeskMockup, { MOCKUPS } from '../DeskMockup'
+import PosterVideo from '@/app/components/PosterVideo'
 
 // the real page, scrolled inside a browser frame (only where a full-length capture exists)
 const LIVE: Record<string, { desk: string; phone?: string }> = {}
@@ -34,7 +35,7 @@ function Cover({ slug, tint }: { slug: string; tint: string }) {
   if (MOCKUPS[slug]) return <DeskMockup slug={slug} video={l.video} poster={l.poster} />
   if (l.video) return (
     <div className="cv-stage" style={{ background: tint }}>
-      <div className="cv-window"><video ref={ref} src={l.video} poster={l.poster} muted loop playsInline autoPlay /></div>
+      <div className="cv-window"><PosterVideo ref={ref} src={l.video} poster={l.poster} autoPlay priority /></div>
     </div>
   )
   const Hero = SHOWCASE[p.art].Hero
