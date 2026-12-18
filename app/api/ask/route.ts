@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 // Runs on the server only. The OpenAI key lives in process.env and is never sent
 // to the browser. Two modes:
@@ -13,14 +15,31 @@ const OPENAI_URL = 'https://api.openai.com/v1/chat/completions'
 
 type ChatMsg = { role: string; content: string }
 
-const GIST_URL = 'https://gist.githubusercontent.com/dhairyanarang/9d4ce39946c6f95e256a0b6baecc84a2/raw/dhairya-context.md'
-async function loadContext() {
-  try {
-    const r = await fetch(GIST_URL, { next: { revalidate: 3600 } })
-    return r.ok ? await r.text() : ''
-  } catch {
-    return ''
+// What the chat knows lives in content/ai-context.md, next to the site's code, so it
+// always ships with the site and can be checked on a preview before going live.
+// (It used to come from a GitHub Gist.) Read once per server instance.
+let CONTEXT: string | null = null
+function loadContext() {
+  if (CONTEXT === null) {
+    try { CONTEXT = readFileSync(join(process.cwd(), 'content', 'ai-context.md'), 'utf8') } catch { CONTEXT = '' }
   }
+  return CONTEXT
+}
+
+// Cost guard: a public endpoint that calls a paid API. Each visitor (by IP) gets a
+// generous number of questions per 10 minutes; past that they're asked to wait.
+// Best effort (per server instance); the real cap is the monthly budget limit set
+// in the OpenAI dashboard.
+const WINDOW = 10 * 60 * 1000, LIMIT = 30
+const hits = new Map<string, number[]>()
+function allowed(req: Request) {
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'
+  const now = Date.now()
+  const recent = (hits.get(ip) || []).filter(t => now - t < WINDOW)
+  if (recent.length >= LIMIT) { hits.set(ip, recent); return false }
+  recent.push(now); hits.set(ip, recent)
+  if (hits.size > 5000) hits.clear()
+  return true
 }
 
 export async function POST(req: Request) {
@@ -29,7 +48,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'AI is not configured.' }, { status: 500 })
   }
 
-  let body: { context?: string; messages?: ChatMsg[]; mode?: string; question?: string; answer?: string; turn?: number }
+  if (!allowed(req)) {
+    return NextResponse.json({ error: 'Too many questions in a short time. Try again in a few minutes.' }, { status: 429 })
+  }
+
+  let body: { messages?: ChatMsg[]; mode?: string; question?: string; answer?: string; turn?: number }
   try {
     body = await req.json()
   } catch {
@@ -84,10 +107,10 @@ export async function POST(req: Request) {
   }
 
   // ── Main answer (streamed) ──
-  // The new site's Ask box sends only the conversation, so fetch the résumé
-  // context here (the same Gist the old canvas reads, cached for an hour).
-  const context = (body.context || (await loadContext())).slice(0, 24000)
+  // The context always comes from the server; a visitor can't send their own.
+  const context = loadContext().slice(0, 40000)
   const history = (body.messages || []).slice(-12) // keep the last few turns only
+    .map(m => ({ role: m.role, content: String(m.content || '').slice(0, 1500) }))
 
   const system = `You are the friendly AI assistant on Dhairya Narang's portfolio website. ` +
     `Answer a visitor's questions about Dhairya's work, skills, projects and experience using ONLY the context below. Be warm, specific and concise.\n\n` +
@@ -98,7 +121,7 @@ export async function POST(req: Request) {
     `- Keep it SHORT and punchy so it reads (and finishes) fast: usually 2–4 sentences, or 3–5 brief bullets max. Don't over-explain or pad — a quick, scannable reply is the goal.\n` +
     `- Separate paragraphs/sections with a blank line; avoid walls of text.\n` +
     `- When it's useful (e.g. inviting the visitor to get in touch, or when the info isn't in the context), include Markdown links: ` +
-    `[LinkedIn](https://www.linkedin.com/in/dhairya-narang/), [email](mailto:dhairyanarang077@gmail.com), [Behance](https://www.behance.net/dhairyanarang36).\n` +
+    `[Contact page](/contact), [LinkedIn](https://www.linkedin.com/in/dhairya-narang/), [email](mailto:dhairyanarang077@gmail.com), [Behance](https://www.behance.net/dhairyanarang36).\n` +
     `If something isn't covered in the context, say you're not sure and point them to [LinkedIn](https://www.linkedin.com/in/dhairya-narang/) or [email](mailto:dhairyanarang077@gmail.com).\n\n` +
     `CONTEXT:\n${context}\n\n` +
     `REMINDER: Answer ONLY the question asked, using the context above. Do NOT end your answer with follow-up questions, "you might also ask", "feel free to ask", an arrow list (→ …) or any list of suggested questions — those are shown to the visitor separately as buttons.`

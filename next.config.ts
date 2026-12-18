@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+
+  // the AI chat reads its knowledge from this file at runtime
+  outputFileTracingIncludes: {
+    '/api/ask': ['./content/**/*'],
+  },
 }
 
 export default nextConfig

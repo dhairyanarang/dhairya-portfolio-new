@@ -47,12 +47,12 @@ function roomVerb(ctx: AudioContext) {
   const v = ctx.createConvolver(); v.buffer = buf; return v
 }
 
-// The original mix from the artifact (the one Dhairya liked), measured in Chrome:
-// a faint bed around -53 dBFS with chirps peaking near -39 dBFS. That matches the
-// reference (atulkhola.com: about -56 dBFS with chirps near -40). Quiet on purpose.
+// Birds first: the chirps are the sound (peaking near -38 dBFS, the original level
+// Dhairya liked). Under them only a faint, low, warm breath of wind; the high
+// leaf rustle is gone, because any hiss reads as background noise.
 const LEVEL = 0.7
 const BIRDS = 1
-const TREES = 1
+const TREES = 0.3 // a faint, warm breath of wind under the birds; no hiss
 
 // Set while the audio is actually playing, so the sound button can tell a
 // visitor's first click (which starts the sound) from a click that turns it off.
@@ -80,18 +80,12 @@ function start(): Engine {
   const windBands = [{ f: 260, pan: -0.6 }, { f: 340, pan: 0.6 }].map(({ f, pan }) => {
     const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true; src.loopStart = rnd(0, 2)
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.1
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320
     const g = ctx.createGain(); g.gain.value = 0.02
     const p = ctx.createStereoPanner(); p.pan.value = pan
     src.connect(bp).connect(lp).connect(g).connect(p).connect(trees); src.start(0, rnd(0, 5))
     return { bp, g }
   })
-  // leaves: a soft, high rustle that rides the gusts
-  const rs = ctx.createBufferSource(); rs.buffer = noise; rs.loop = true
-  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3800
-  const rg = ctx.createGain(); rg.gain.value = 0.002
-  rs.connect(hp).connect(rg).connect(trees); rs.start(0, 2.3)
-
   const gust = () => {
     if (ctx.state !== 'running') { timers.push(window.setTimeout(gust, rnd(6000, 12000))); return }
     const t = ctx.currentTime, k = rnd(0.35, 1)
@@ -101,7 +95,6 @@ function start(): Engine {
       g.gain.setTargetAtTime(0.012 + 0.05 * swell, t + i * 0.6, rnd(2.5, 4))
       bp.frequency.setTargetAtTime(220 + 160 * swell, t + i * 0.6, rnd(3, 5))
     })
-    rg.gain.setTargetAtTime(0.001 + 0.006 * k * k, t + 0.8, 2.5)
     timers.push(window.setTimeout(gust, rnd(6000, 12000)))
   }
   gust()
@@ -175,18 +168,27 @@ export function Ambience() {
     // away, the same as turning the sound off and on. A context made before that
     // would sit suspended, and the first chirp could be up to 11s away.
     let gestured = !!navigator.userActivation?.hasBeenActive
-    const go = () => {
+    // Safari only lets audio start from inside the gesture itself, and can leave a
+    // context "suspended" or "interrupted". So, inside the gesture: resume whatever
+    // state it is in, and play one silent sample, which is what unlocks output.
+    const unlock = (ctx: AudioContext) => {
+      try { const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0) } catch { /* ignore */ }
+    }
+    const go = (fromGesture = false) => {
       if (!pageInView()) return
+      let fresh = false
       if (!eng.current) {
         if (!gestured) return
         eng.current = start()
         audio.startedAt = performance.now()
+        fresh = true
       }
       const e = eng.current
-      if (e.ctx.state === 'suspended') { audio.startedAt = performance.now(); e.ctx.resume().then(() => e.nudge(), () => {}) }
+      if (fromGesture && (fresh || e.ctx.state !== 'running')) unlock(e.ctx)
+      if (e.ctx.state !== 'running') { audio.startedAt = performance.now(); e.ctx.resume().then(() => e.nudge(), () => {}) }
       fade(LEVEL, 0.8)
     }
-    const onGesture = () => { gestured = true; go() }
+    const onGesture = () => { gestured = true; go(true) }
     // fade out, then suspend the audio entirely while the page isn't in front of you
     let sleepT = 0
     const sleep = () => {
@@ -199,7 +201,7 @@ export function Ambience() {
     // Browsers never let a page make sound before the visitor's first click, tap or
     // key press, so the sound starts on that first interaction. Listen in the
     // capture phase: the home board stops pointer events from bubbling.
-    const GESTURES = ['pointerdown', 'mousedown', 'touchend', 'click', 'keydown'] as const
+    const GESTURES = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'touchend', 'click', 'keydown'] as const
     GESTURES.forEach(n => window.addEventListener(n, onGesture, true))
     document.addEventListener('visibilitychange', check)
     window.addEventListener('blur', check)
