@@ -1,21 +1,20 @@
-/* Trial: dappled leaf shadows across the top-right, like light through a tree.
-   Realism comes from (1) a canopy whose blur grows with distance from the wall,
-   (2) a slow 3D billow of the whole branch, (3) a wind filter that ripples leaves,
-   (4) light that brightens and dims a little, as if clouds pass. */
+/* Tree shadow across the top-right, like light through a branch. It fades in once,
+   then only sways (transform), so it never repaints the page. Measured: as smooth as
+   having no shadow at all. */
 .lv { position: fixed; top: 0; right: 0; width: min(80vw, 1280px); aspect-ratio: 1600 / 1040; z-index: 55; pointer-events: none;
-  mix-blend-mode: multiply; opacity: 0; animation: lv-in 2.6s ease-out .2s forwards, lv-light 21s ease-in-out 2.8s infinite; }
-.lv-billow { position: absolute; inset: -2%; transform-origin: 92% 6%; animation: lv-billow 10s ease-in-out infinite; }
-.lv-billow img { width: 100%; height: 100%; display: block; opacity: .15; filter: url(#lv-wind); }
+  contain: strict; opacity: 0; animation: lv-in 2.6s ease-out .2s forwards; }
+.lv-sway { position: absolute; inset: -2%; transform-origin: 92% 6%; will-change: transform; backface-visibility: hidden;
+  animation: lv-sway 10s ease-in-out infinite; }
+.lv-sway img { width: 100%; height: 100%; display: block; opacity: .15; }
 @keyframes lv-in { to { opacity: 1; } }
-@keyframes lv-light { 0%, 100% { opacity: 1; } 30% { opacity: .82; } 55% { opacity: .96; } 78% { opacity: .74; } }
-@keyframes lv-billow {
-  0%, 100% { transform: perspective(500px) rotateX(0deg) rotateY(0deg) scale(1); }
-  25% { transform: perspective(500px) rotateX(.8deg) rotateY(1.4deg) scale(1.012); }
-  50% { transform: perspective(500px) rotateX(-1.6deg) rotateY(-1deg) scale(.992); }
-  75% { transform: perspective(500px) rotateX(.6deg) rotateY(-.6deg) scale(1.018); }
+@keyframes lv-sway {
+  0%, 100% { transform: rotate(0deg) translate(0, 0) scale(1); }
+  25% { transform: rotate(-.8deg) translate(-.4%, .3%) scale(1.012); }
+  50% { transform: rotate(.5deg) translate(.3%, -.2%) scale(.996); }
+  75% { transform: rotate(-.3deg) translate(-.2%, .4%) scale(1.016); }
 }
 @media (max-width: 760px) { .lv { width: 130vw; } }
-@media (prefers-reduced-motion: reduce) { .lv, .lv-billow { animation: none; opacity: 1; } .lv-billow img { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .lv, .lv-sway { animation: none; opacity: 1; } }
 
 /* nav sound toggle: three dots when quiet, three gently moving bars when playing */
 nav.sn-nav .sn-sound { display: inline-grid; place-items: center; min-width: 40px; padding: 0 9px; background: none !important; box-shadow: none !important; color: #8E8E8E; transition: color .25s; }

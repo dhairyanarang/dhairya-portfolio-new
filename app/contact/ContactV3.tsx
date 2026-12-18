@@ -1,12 +1,12 @@
 'use client'
 
 // Contact, iteration 3. Same four-step enquiry as iteration 2 (ContactV2, kept),
-// restyled in the site's own voice: a two-tone headline like About, a polaroid
-// with a handwritten caption like the footer notes, a roomier card with a simple
-// progress bar instead of numbered tabs, and no mono labels, status dot or
-// "what happens next" timeline.
+// restyled in the site's own voice: a two-tone headline like About, the email up
+// front, a roomier card with a progress bar instead of numbered tabs, and a toggle
+// between sending a message and booking a call (app/lib/booking.ts).
 
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { BOOKING, bookingSrc } from '@/app/lib/booking'
 import SiteNav from '@/app/components/SiteNav'
 import SiteFooter from '@/app/components/SiteFooter'
 import SocialRail from '@/app/components/SocialRail'
@@ -53,6 +53,7 @@ export default function ContactV3() {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<'form' | 'sending' | 'sent' | 'failed'>('form')
   const [copied, setCopied] = useState(false)
+  const [mode, setMode] = useState<'message' | 'call'>('message')
   const root = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const hp = useRef<HTMLInputElement>(null) // spam trap: hidden from people, bots fill it
@@ -109,20 +110,21 @@ export default function ContactV3() {
         <div className="cq-intro">
           <h1><span>Got a napkin sketch?</span> Send it over.</h1>
           <p className="cq-lead">Tell me what you’re making and who it’s for. I read every message myself and write back within a day or two, usually with a few questions.</p>
-          <figure className="cq3-polaroid">
-            <img src="/contact/working.webp" alt="Dhairya at his desk, smiling at his laptop" />
-            <figcaption>me, reading your message</figcaption>
-          </figure>
-          <p className="cq3-mail">Rather write an email?{' '}
-            <button className="cq3-addr" onClick={copy} title="Copy email">{EMAIL}</button>
-            <span className={`cq-copied${copied ? ' on' : ''}`}>{copied ? 'Copied' : 'Copy'}</span>
-          </p>
+          <div className="cq3-email">
+            <span>Or email me directly</span>
+            <button className="cq3-addr" onClick={copy} title="Copy email">{EMAIL}<span className={`cq-copied${copied ? ' on' : ''}`}>{copied ? 'Copied' : 'Copy'}</span></button>
+          </div>
           <p className="cq3-where">Based in Delhi, working with teams anywhere.</p>
         </div>
 
         <div className="cq-card">
-          <p className="cq3-note" aria-hidden="true">two minutes, promise<svg viewBox="0 0 40 40"><path d="M8 6c10 2 18 10 20 24m0 0-6-5m6 5 4-7" /></svg></p>
-          {phase === 'sent' ? (
+          {mode === 'message' && phase !== 'sent' && <p className="cq3-note" aria-hidden="true">two minutes, promise<svg viewBox="0 0 40 40"><path d="M8 6c10 2 18 10 20 24m0 0-6-5m6 5 4-7" /></svg></p>}
+          <div className="cq3-modes" role="tablist" aria-label="How would you like to get in touch?">
+            <i className={`cq3-modes-pill${mode === 'call' ? ' r' : ''}`} aria-hidden="true" />
+            <button type="button" role="tab" aria-selected={mode === 'message'} className={mode === 'message' ? 'on' : ''} onClick={() => setMode('message')}>Send a message</button>
+            <button type="button" role="tab" aria-selected={mode === 'call'} className={mode === 'call' ? 'on' : ''} onClick={() => setMode('call')}>Book a call</button>
+          </div>
+          {mode === 'call' ? <Booking onMessage={() => setMode('message')} /> : phase === 'sent' ? (
             <div className="cq-done" role="status">
               <span className="cq-tick"><Check /></span>
               <h2>Thanks{first ? `, ${first}` : ''}. It’s on its way.</h2>
@@ -218,6 +220,31 @@ export default function ContactV3() {
       <SiteFooter />
       <SocialRail />
       <AskBox />
+    </div>
+  )
+}
+
+// "Book a call": the booking calendar (Calendly or Cal.com, set in app/lib/booking.ts),
+// loaded only when this tab is opened so it never slows the page down.
+function Booking({ onMessage }: { onMessage: () => void }) {
+  const [src, setSrc] = useState('')
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => { setSrc(bookingSrc(location.hostname)) }, [])
+  return (
+    <div className="cq-body cq3-book" tabIndex={-1}>
+      <h2>Book a call</h2>
+      <p className="cq-sub">{BOOKING.label}. Pick a time that suits you, and the invite lands in your inbox.</p>
+      {BOOKING.link ? (
+        <div className={`cq3-cal${loaded ? ' in' : ''}`}>
+          {!loaded && <span className="cq3-cal-wait">Loading the calendar…</span>}
+          {src && <iframe src={src} title="Book a call with Dhairya" loading="lazy" onLoad={() => setLoaded(true)} />}
+        </div>
+      ) : (
+        <div className="cq3-cal-soon">
+          <p>Online booking opens shortly. Until then, send a message and I’ll suggest a few times, or email me at {EMAIL}.</p>
+          <button type="button" className="cq-next" onClick={onMessage}>Send a message<span><Arrow /></span></button>
+        </div>
+      )}
     </div>
   )
 }

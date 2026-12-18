@@ -39,25 +39,33 @@ export default function WorkList() {
   const router = useRouter()
   const cards = useRef<(HTMLElement | null)[]>([])
 
-  // as the next card slides up, the one underneath settles back a little
+  // As the next card slides up, the one underneath settles back a little.
+  // Reads all positions first, then writes only transform and opacity straight
+  // onto the card and its dimmer (no inherited CSS variable, no read after write),
+  // so a scroll frame never forces the browser to restyle a whole card.
   useEffect(() => {
     let raf = 0
+    let sticks: number[] = []
+    const measure = () => { sticks = cards.current.map(c => (c ? parseFloat(getComputedStyle(c).top) || 0 : 0)) }
     const frame = () => {
       raf = 0
       const vh = innerHeight
-      cards.current.forEach((c, i) => {
-        const next = cards.current[i + 1]
+      const list = cards.current
+      const tops = list.map(c => (c ? c.getBoundingClientRect().top : 0))
+      const ss = list.map((c, i) => (c && list[i + 1] ? clamp((vh - tops[i + 1]) / Math.max(1, vh - sticks[i + 1])) : 0))
+      list.forEach((c, i) => {
         if (!c) return
-        if (!next) { c.style.setProperty('--s', '0'); return }
-        const stick = parseFloat(getComputedStyle(next).top) || 0
-        const t = next.getBoundingClientRect().top
-        c.style.setProperty('--s', clamp((vh - t) / Math.max(1, vh - stick)).toFixed(4))
+        const inner = c.firstElementChild as HTMLElement | null
+        const dim = inner?.querySelector<HTMLElement>(':scope > .wl-dim')
+        if (inner) inner.style.transform = ss[i] ? `scale(${(1 - ss[i] * 0.045).toFixed(4)})` : ''
+        if (dim) dim.style.opacity = (ss[i] * 0.06).toFixed(4)
       })
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(frame) }
-    frame()
-    addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
-    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
+    const resize = () => { measure(); on() }
+    measure(); frame()
+    addEventListener('scroll', on, { passive: true }); addEventListener('resize', resize)
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', resize); cancelAnimationFrame(raf) }
   }, [])
 
   const open = (slug: string) => go(router, `/work/${slug}`)
@@ -93,6 +101,7 @@ export default function WorkList() {
                     <div className="wk-tags">{l.tags.map(t => <span key={t}>{t}</span>)}</div>
                   </div>
                 </div>
+                <i className="wl-dim" aria-hidden="true" />
               </div>
             </section>
           )

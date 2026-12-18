@@ -11,23 +11,13 @@ import { useProto, setProto } from '@/app/lib/prototype'
 export function LeafShadows() {
   const { leaves } = useProto()
   if (!leaves) return null
-  // One photographic-style canopy (blur already grows with distance from the wall),
-  // moved two ways: a slow 3D billow of the whole branch, and a wind filter that
-  // ripples individual leaves (fractal noise driving a small displacement).
+  // One soft canopy (its blur already grows with distance from the wall) that sways
+  // slowly from the branch. Only transform animates, so the graphics card moves it
+  // without repainting the page: no SVG filter, blend mode or fading layers (those
+  // made every page stutter, Safari most of all).
   return (
     <div className="lv" aria-hidden="true">
-      <svg width="0" height="0" style={{ position: 'absolute' }}>
-        <filter id="lv-wind" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" numOctaves={2} seed={3} baseFrequency="0.006 0.004">
-            <animate attributeName="baseFrequency" dur="17s" repeatCount="indefinite"
-              values="0.006 0.004;0.009 0.007;0.007 0.004;0.006 0.004" />
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" scale="16">
-            <animate attributeName="scale" dur="11s" repeatCount="indefinite" values="12;20;26;18;12" />
-          </feDisplacementMap>
-        </filter>
-      </svg>
-      <div className="lv-billow"><img src="/fx/canopy.webp" alt="" /></div>
+      <div className="lv-sway"><img src="/fx/canopy.webp" alt="" decoding="async" /></div>
     </div>
   )
 }
@@ -57,11 +47,12 @@ function roomVerb(ctx: AudioContext) {
   const v = ctx.createConvolver(); v.buffer = buf; return v
 }
 
-// Mix, measured in Chrome: the wind and leaves stay a barely-there bed (around
-// -53 dBFS) while the birds are the thing you hear (chirps peaking near -21 dBFS).
-const LEVEL = 1
-const BIRDS = 6.5 // the chirps
-const TREES = 0.55 // wind and leaf rustle, kept faint
+// The original mix from the artifact (the one Dhairya liked), measured in Chrome:
+// a faint bed around -53 dBFS with chirps peaking near -39 dBFS. That matches the
+// reference (atulkhola.com: about -56 dBFS with chirps near -40). Quiet on purpose.
+const LEVEL = 0.7
+const BIRDS = 1
+const TREES = 1
 
 // Set while the audio is actually playing, so the sound button can tell a
 // visitor's first click (which starts the sound) from a click that turns it off.
@@ -95,12 +86,11 @@ function start(): Engine {
     src.connect(bp).connect(lp).connect(g).connect(p).connect(trees); src.start(0, rnd(0, 5))
     return { bp, g }
   })
-  // leaves: a soft rustle that rides the gusts, kept in the mids so it never reads as hiss
+  // leaves: a soft, high rustle that rides the gusts
   const rs = ctx.createBufferSource(); rs.buffer = noise; rs.loop = true
-  const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1700; hp.Q.value = 0.6
-  const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 3600
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3800
   const rg = ctx.createGain(); rg.gain.value = 0.002
-  rs.connect(hp).connect(soft).connect(rg).connect(trees); rs.start(0, 2.3)
+  rs.connect(hp).connect(rg).connect(trees); rs.start(0, 2.3)
 
   const gust = () => {
     if (ctx.state !== 'running') { timers.push(window.setTimeout(gust, rnd(6000, 12000))); return }
