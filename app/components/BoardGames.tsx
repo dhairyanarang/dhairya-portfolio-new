@@ -225,7 +225,7 @@ function TicTacToe() {
   return (
     <section className="hcg hcg-ttt" aria-labelledby="hcg-ttt-h">
       <div className="hcg-h">
-        <div><h2 id="hcg-ttt-h">Tic-tac-toe vs Dhairya</h2><p>You&apos;re X. Dhairya plays O and doesn&apos;t miss. Can you hold him to a draw?</p></div>
+        <div><h2 id="hcg-ttt-h">Tic-tac-toe vs Dhairya</h2><p>You&apos;re X, Dhairya is O. Get three in a row to win. You go first.</p></div>
         <button className="hcg-btn" onClick={start}>Restart</button>
       </div>
       <div className="hcg-ttt-board" ref={boardRef} role="grid" aria-label="Tic-tac-toe board">
@@ -330,8 +330,11 @@ function FindTheCard() {
       await wait(400); if (g !== gen.current) return
       setDown(false)
       const res = [...results]; res[round] = ok; setResults(res)
-      if (round < 2) setMsg({ t: ok ? 'Found it. The next shuffle is faster.' : `That was the ${DECK[order[i]].name}. Yours is in green.`, c: ok ? 'win' : 'lose' })
-      else { const s = res.filter(Boolean).length; setMsg({ t: s === 3 ? 'Three for three. Sharp eyes.' : `You found ${s} of 3.`, c: s >= 2 ? 'win' : 'lose' }) }
+      if (round < 2) {
+        setMsg({ t: ok ? 'Found it. Next round, a little faster…' : `That was the ${DECK[order[i]].name}. Yours is in green. Next round…`, c: ok ? 'win' : 'lose' })
+        await wait(2200); if (g !== gen.current) return
+        deal(round + 1) // the next round deals itself
+      } else { const s = res.filter(Boolean).length; setMsg({ t: s === 3 ? 'Three for three. Sharp eyes.' : `You found ${s} of 3.`, c: s >= 2 ? 'win' : 'lose' }) }
     }
   }
 
@@ -340,7 +343,6 @@ function FindTheCard() {
     <section className="hcg hcg-find" aria-labelledby="hcg-find-h">
       <div className="hcg-h">
         <div><h2 id="hcg-find-h">Find the card</h2><p>Pick a card, watch the deck shuffle face down, then find it again. Three rounds, each one faster.</p></div>
-        <button className="hcg-btn" onClick={restart}>Start over</button>
       </div>
       <div className="hcg-stat">
         <span className="hcg-rounds" aria-label="Rounds">{[0, 1, 2].map(k => <i key={k} className={results[k] === true ? 'ok' : results[k] === false ? 'no' : k === round ? 'now' : ''} />)}</span>
@@ -365,7 +367,7 @@ function FindTheCard() {
       </div>
       <div className="hcg-find-foot">
         <p className={`hcg-msg${msg.c ? ' ' + msg.c : ''}`} aria-live="polite">{msg.t}</p>
-        {phase === 'done' && round < 2 && <button className="hcg-btn pri" onClick={() => deal(round + 1)}>Next round</button>}
+        {phase === 'done' && round === 2 && <button className="hcg-btn pri" onClick={restart}>Start over</button>}
       </div>
     </section>
   )
