@@ -115,6 +115,12 @@ html.cq3-vtx::view-transition-group(cq3-leaves) { animation: none; z-index: 2; }
 html.cq3-vtx::view-transition-old(cq3-leaves) { display: none; }
 html.cq3-vtx::view-transition-new(cq3-leaves) { animation: none; mix-blend-mode: normal; }
 html.cq3-vtx::view-transition-group(cq3-ask) { z-index: 3; }
+/* the nav bar and the social rail normally sit above the shadow: keep that order while it's lifted */
+html.cq3-vtx nav.sn-nav { view-transition-name: cq3-nav; }
+html.cq3-vtx .sr-rail { view-transition-name: cq3-rail; }
+html.cq3-vtx::view-transition-group(cq3-nav), html.cq3-vtx::view-transition-group(cq3-rail) { animation: none; z-index: 3; }
+html.cq3-vtx::view-transition-old(cq3-nav), html.cq3-vtx::view-transition-old(cq3-rail) { display: none; }
+html.cq3-vtx::view-transition-new(cq3-nav), html.cq3-vtx::view-transition-new(cq3-rail) { animation: none; mix-blend-mode: normal; }
 html.cq3-vtx::view-transition-group(cq3-ask) { animation: none; }
 html.cq3-vtx::view-transition-old(cq3-ask) { display: none; }
 html.cq3-vtx::view-transition-new(cq3-ask) { animation: none; }

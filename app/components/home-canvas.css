@@ -349,6 +349,3 @@
   .hc-root .hc-toolbar .hc-tb { width: 36px; height: 36px; border-radius: 8px; }
   .hc-root .hc-toolbar .hc-tb-div { width: 1px; height: 22px; }
 }
-
-/* no swipe-to-go-back while the board is on screen (HomeCanvas also sets this, plus a wheel guard) */
-html:has(.hc-root), html:has(.hc-root) body { overscroll-behavior-x: none; }
