@@ -47,7 +47,7 @@ const EXPERIENCE = [
     tags: ['Legal tech', 'AI workflows', 'Design system'],
   },
   {
-    when: 'Oct 2025 to Aug 2026', role: 'Product Designer', org: 'Appeneure', where: 'Noida', mono: 'Ap', tint: '#EEE8FF', ink: '#5B2BD6',
+    when: 'Oct 2025 to Aug 2026', role: 'UI/UX Designer', org: 'Appeneure', where: 'Noida', mono: 'Ap', tint: '#EEE8FF', ink: '#5B2BD6',
     text: 'Primary designer on client apps and in-house products. 6+ international clients, 8+ shipped projects.',
     tags: ['Client work', 'Mobile apps', 'SaaS'],
   },

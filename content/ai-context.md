@@ -63,14 +63,14 @@ details from documents (with clear review and approval before anything changes),
 suggests the next best action on a case, and a design system shared by design and
 engineering. Specifics are under NDA.
 
-### Appeneure · Product Designer · October 2025 to August 2026 · Noida
+### Appeneure · UI/UX Designer · October 2025 to August 2026 · Noida
 A startup building client apps and in-house products. Dhairya was the primary designer on
 several products across fitness, HR, SaaS and productivity, working with international
 clients (including from Norway and the US), often directly with founders and CEOs. He
 handled projects end to end: client calls, flows, design systems, prototypes and developer
 handoff, and used Claude Code to implement design changes directly in code.
 
-### ONO Ark · Product Designer (sole designer) · November 2024 to June 2025 · about 8 months
+### ONO Ark · UI/UX Designer (sole designer) · November 2024 to June 2025 · about 8 months
 An agri-tech startup based in Bengaluru. As the only designer, he revamped the admin ERP,
 set up and maintained the design system, helped scale a newly launched financial product,
 and led design for mOS (Mandi Operating System), which merged several separate tools into
