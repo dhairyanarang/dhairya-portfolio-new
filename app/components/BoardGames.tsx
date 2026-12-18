@@ -254,12 +254,130 @@ function TicTacToe() {
   )
 }
 
+/* ───────── Find the card ───────── */
+const DECK = [
+  { name: 'Ace of spades', src: '/cards/ace-spades.webp' },
+  { name: 'King of spades', src: '/cards/king-spades.webp' },
+  { name: 'Queen of spades', src: '/cards/queen-spades.webp' },
+  { name: 'Jack of spades', src: '/cards/jack-spades.webp' },
+  { name: 'Joker', src: '/cards/joker.webp' },
+]
+const SPEED: [number, number][] = [[6, 440], [8, 330], [10, 250]] // swaps, ms per swap
+const CW = 140, GAP = 16 // card width and gap, in board pixels
+const CardBack = () => (
+  <svg viewBox="0 0 250 343" preserveAspectRatio="none" aria-hidden="true">
+    <defs><pattern id="hcg-lat" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#7A3FF0" /><path d="M0 8h16M8 0v16" stroke="#9D6DFF" strokeWidth="1.4" /></pattern></defs>
+    <rect x="1.5" y="1.5" width="247" height="340" rx="16" fill="#fff" stroke="#D7D7D7" strokeWidth="1.5" />
+    <rect x="14" y="14" width="222" height="315" rx="9" fill="url(#hcg-lat)" />
+    <rect x="22" y="22" width="206" height="299" rx="6" fill="none" stroke="#fff" strokeWidth="2" opacity=".7" />
+  </svg>
+)
+
+function FindTheCard() {
+  const [order, setOrder] = useState([0, 1, 2, 3, 4])
+  const [phase, setPhase] = useState<'pick' | 'busy' | 'find' | 'done'>('pick')
+  const [down, setDown] = useState(false)
+  const [chosen, setChosen] = useState(-1)
+  const [marks, setMarks] = useState<Record<number, 'pick' | 'right' | 'wrong' | 'up'>>({})
+  const [round, setRound] = useState(0)
+  const [results, setResults] = useState<boolean[]>([])
+  const [msg, setMsg] = useState<{ t: string; c?: 'win' | 'lose' }>({ t: 'Pick a card to remember.' })
+  const fcRef = useRef<HTMLDivElement>(null), slots = useRef([0, 1, 2, 3, 4]), gen = useRef(0)
+
+  useEffect(() => { DECK.forEach(c => { const i = new Image(); i.src = c.src }); return () => { gen.current++ } }, [])
+
+  const deal = (r: number) => {
+    gen.current++
+    setOrder([0, 1, 2, 3, 4].sort(() => Math.random() - 0.5))
+    slots.current = [0, 1, 2, 3, 4]
+    fcRef.current?.querySelectorAll<HTMLElement>('.hcg-card').forEach((el, i) => { el.style.setProperty('--s', String(i)); el.style.transition = '' })
+    setPhase('pick'); setDown(false); setChosen(-1); setMarks({}); setRound(r)
+    setMsg({ t: r ? 'New round. Pick a card to remember.' : 'Pick a card to remember.' })
+  }
+  const restart = () => { setResults([]); deal(0) }
+
+  const shuffle = async (g: number, r: number) => {
+    const [n, ms] = SPEED[r], els = [...(fcRef.current?.querySelectorAll<HTMLElement>('.hcg-card') ?? [])]
+    for (let k = 0; k < n; k++) {
+      if (g !== gen.current) return
+      const a = Math.floor(Math.random() * 5); let b = Math.floor(Math.random() * 4); if (b >= a) b++
+      const A = slots.current.indexOf(a), B = slots.current.indexOf(b), ea = els[A], eb = els[B]
+      ea.style.transition = eb.style.transition = `transform ${ms}ms cubic-bezier(.45,.05,.3,1)`
+      ea.animate([{ translate: '0 0' }, { translate: '0 -26px' }, { translate: '0 0' }], { duration: ms, easing: 'ease-in-out' })
+      eb.animate([{ translate: '0 0' }, { translate: '0 16px' }, { translate: '0 0' }], { duration: ms, easing: 'ease-in-out' })
+      slots.current[A] = b; slots.current[B] = a
+      ea.style.setProperty('--s', String(b)); eb.style.setProperty('--s', String(a))
+      await wait(ms + 30)
+    }
+    els.forEach(el => { el.style.transition = '' })
+  }
+
+  const click = async (i: number) => {
+    const g = gen.current
+    if (phase === 'pick') {
+      setPhase('busy'); setChosen(i); setMarks({ [i]: 'pick' }); setMsg({ t: `Your card: the ${DECK[order[i]].name}. Watch closely.` })
+      await wait(1100); if (g !== gen.current) return
+      setMarks({}); setDown(true)
+      await wait(700); if (g !== gen.current) return
+      setMsg({ t: 'Shuffling…' }); await shuffle(g, round); if (g !== gen.current) return
+      setPhase('find'); setMsg({ t: `Where is the ${DECK[order[i]].name}?` })
+    } else if (phase === 'find') {
+      setPhase('done')
+      const ok = i === chosen
+      setMarks({ [i]: ok ? 'right' : 'wrong' })
+      await wait(500); if (g !== gen.current) return
+      if (!ok) setMarks({ [i]: 'wrong', [chosen]: 'right' })
+      await wait(400); if (g !== gen.current) return
+      setDown(false)
+      const res = [...results]; res[round] = ok; setResults(res)
+      if (round < 2) setMsg({ t: ok ? 'Found it. The next shuffle is faster.' : `That was the ${DECK[order[i]].name}. Yours is in green.`, c: ok ? 'win' : 'lose' })
+      else { const s = res.filter(Boolean).length; setMsg({ t: s === 3 ? 'Three for three. Sharp eyes.' : `You found ${s} of 3.`, c: s >= 2 ? 'win' : 'lose' }) }
+    }
+  }
+
+  const span = 5 * CW + 4 * GAP
+  return (
+    <section className="hcg hcg-find" aria-labelledby="hcg-find-h">
+      <div className="hcg-h">
+        <div><h2 id="hcg-find-h">Find the card</h2><p>Pick a card, watch the deck shuffle face down, then find it again. Three rounds, each one faster.</p></div>
+        <button className="hcg-btn" onClick={restart}>Start over</button>
+      </div>
+      <div className="hcg-stat">
+        <span className="hcg-rounds" aria-label="Rounds">{[0, 1, 2].map(k => <i key={k} className={results[k] === true ? 'ok' : results[k] === false ? 'no' : k === round ? 'now' : ''} />)}</span>
+        <span className="sp" /><span>Round <b>{Math.min(round + 1, 3)}</b> of 3</span>
+      </div>
+      <div className="hcg-felt">
+        <div className="hcg-fc" ref={fcRef} style={{ width: span, height: Math.round(CW * 1.373) }}>
+          {order.map((ci, i) => {
+            const m = marks[i], faceDown = down && m !== 'right' && m !== 'wrong'
+            return (
+              <button key={`${round}-${i}`} className={`hcg-card${faceDown ? ' down' : ''}${m ? ' ' + m : ''}`} style={{ '--s': i } as React.CSSProperties}
+                disabled={!(phase === 'pick' || phase === 'find')} aria-label={faceDown ? 'Face-down card' : DECK[ci].name} onClick={() => click(i)}>
+                <span className="in">
+                  <span className="face">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={DECK[ci].src} alt="" draggable={false} /></span>
+                  <span className="back"><CardBack /></span>
+                </span>
+                <span className="ring" />
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div className="hcg-find-foot">
+        <p className={`hcg-msg${msg.c ? ' ' + msg.c : ''}`} aria-live="polite">{msg.t}</p>
+        {phase === 'done' && round < 2 && <button className="hcg-btn pri" onClick={() => deal(round + 1)}>Next round</button>}
+      </div>
+    </section>
+  )
+}
+
 export default function BoardGames() {
   return (
     <div className="hcg-shelf">
       <p className="hcg-note" aria-hidden="true">Take a break. Play a round.</p>
       <Minesweeper />
       <TicTacToe />
+      <FindTheCard />
     </div>
   )
 }
