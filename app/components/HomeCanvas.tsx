@@ -13,6 +13,8 @@ import { useRouter } from 'next/navigation'
 import SiteNav from './SiteNav'
 import SocialRail from './SocialRail'
 import AskBox from './AskBox'
+import BoardGames from './BoardGames'
+import './board-games.css'
 import { getStroke } from 'perfect-freehand'
 import gsap from 'gsap'
 import { go } from '@/app/lib/go'
@@ -407,7 +409,7 @@ export default function HomeCanvas() {
   const contentBounds = useCallback(() => {
     const w = worldRef.current!, v = view.current
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
-    w.querySelectorAll<HTMLElement>(':scope > .hc-hero, :scope > [data-id]').forEach(el => {
+    w.querySelectorAll<HTMLElement>(':scope > .hc-hero, :scope > .hcg-shelf, :scope > [data-id]').forEach(el => {
       const r = el.getBoundingClientRect(), o = vpRect()
       x0 = Math.min(x0, (r.left - o.left - v.x) / v.z); y0 = Math.min(y0, (r.top - o.top - v.y) / v.z)
       x1 = Math.max(x1, (r.right - o.left - v.x) / v.z); y1 = Math.max(y1, (r.bottom - o.top - v.y) / v.z)
@@ -542,7 +544,7 @@ export default function HomeCanvas() {
       if (e.button === 2) return
       const target = e.target as HTMLElement
       if (target.closest('[contenteditable]:not([contenteditable="false"])')) return
-      if (target.closest('.kc')) return
+      if (target.closest('.kc, .hcg')) return // keys and games take their own clicks; the board doesn't pan
       stopAnim(); setZoomMenu(false)
       if (S.current.wheel) { setWheel(null); return }
       const p = local(e)
@@ -775,6 +777,9 @@ export default function HomeCanvas() {
               </svg>
             </div>
           </div>
+
+          {/* Games */}
+          <BoardGames />
 
           {/* Visitor items */}
           {items.map(i => {

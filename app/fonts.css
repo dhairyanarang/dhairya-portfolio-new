@@ -49,7 +49,7 @@ html.pl-on .hc-note p, html.pl-on .hc-note path, html.pl-on .hc-squiggle path, h
 
 /* Preloader: full purple, "hello" in many languages */
 .pl { position: fixed; inset: 0; z-index: 3000; background: #8549FB; display: grid; place-items: center; will-change: transform; }
-.pl-curve { position: absolute; left: 0; top: calc(100% - 1px); width: 100%; height: 260px; fill: #8549FB; }
+.pl-curve { position: absolute; left: 0; top: calc(100% - 1px); width: 100%; height: 260px; fill: #8549FB; transform: scaleY(0); transform-origin: 50% 0; will-change: transform; }
 .pl-word { margin: 0; display: flex; align-items: center; gap: 20px; color: #fff; letter-spacing: -0.01em;
   font: 500 clamp(46px, 7vw, 88px)/1.25 var(--font-display), 'Hello Hi', 'Hello Kn', 'Hello Ml', 'Hello Jp', sans-serif; }
 .pl-word i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }

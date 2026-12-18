@@ -32,38 +32,35 @@ export default function Preloader() {
     document.documentElement.style.overflow = 'hidden'
     document.documentElement.classList.add('pl-on')
     const timers: number[] = []
-    let raf = 0
+    // The exit runs on the browser's compositor (Web Animations on transform only), so it
+    // stays smooth even while the page underneath is still loading and hydrating. The curved
+    // bottom edge is a fixed bulge that scales flat, instead of a path redrawn every frame.
+    let anims: Animation[] = []
     const exit = () => {
-      const el = panel.current, path = curve.current
+      const el = panel.current, bulge = curve.current?.ownerSVGElement
       if (!el) return
-      const t0 = performance.now(), dur = reduce ? 400 : 950
       setTimeout(() => document.documentElement.classList.remove('pl-on'), reduce ? 0 : 350)
+      const done = () => { setRun(false); document.documentElement.style.overflow = '' }
+      if (reduce) { const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }); anims = [a]; a.onfinish = done; return }
       const H = window.innerHeight
-      const step = (now: number) => {
-        const p = Math.min(1, (now - t0) / dur), e = ease(p)
-        if (reduce) el.style.opacity = String(1 - p)
-        else {
-          el.style.transform = `translateY(${-e * (H + 260)}px)`
-          // the bottom edge bulges down at first, then flattens as it leaves
-          const h = 260 * (1 - e) * Math.min(1, p * 4)
-          path?.setAttribute('d', `M0 0 L100 0 L100 0 Q50 ${h} 0 0 Z`)
-        }
-        if (p < 1) raf = requestAnimationFrame(step)
-        else { setRun(false); document.documentElement.style.overflow = '' }
-      }
-      raf = requestAnimationFrame(step)
+      const lift = el.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-(H + 260)}px)` }],
+        { duration: 950, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' })
+      anims = [lift]
+      if (bulge) anims.push(bulge.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(.94)', offset: .25 }, { transform: 'scaleY(0)' }],
+        { duration: 950, easing: 'ease-out', fill: 'forwards' }))
+      lift.onfinish = done
     }
     let t = reduce ? 700 : 950
     if (!reduce) WORDS.slice(1).forEach((_, k) => { timers.push(window.setTimeout(() => setI(k + 1), t)); t += k < 3 ? 190 : 150 })
     timers.push(window.setTimeout(exit, t + (reduce ? 0 : 380)))
-    return () => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('pl-on') }
+    return () => { timers.forEach(clearTimeout); anims.forEach(a => a.cancel()); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('pl-on') }
   }, [run])
 
   if (!run) return null
   return (
     <div className="pl" ref={panel} aria-hidden="true">
       <p className={`pl-word${i === 0 ? ' first' : ''}`} key={i}><i />{WORDS[i]}</p>
-      <svg className="pl-curve" viewBox="0 0 100 260" preserveAspectRatio="none"><path ref={curve} d="M0 0 L100 0 L100 0 Q50 0 0 0 Z" /></svg>
+      <svg className="pl-curve" viewBox="0 0 100 260" preserveAspectRatio="none"><path ref={curve} d="M0 0 L100 0 Q50 260 0 0 Z" /></svg>
     </div>
   )
 }

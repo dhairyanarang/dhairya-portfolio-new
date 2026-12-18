@@ -1,0 +1,63 @@
+/* Games on the home board (BoardGames.tsx). They live in the board's world coordinates,
+   below the hero (which spans x 0…1200, y −88…406). */
+.hcg-shelf { position: absolute; left: 150px; top: 620px; display: flex; gap: 48px; align-items: flex-start; }
+.hcg-note { position: absolute; left: 6px; top: -46px; margin: 0; font: 400 24px/1.2 var(--font-hand); color: var(--purple, #8549FB); rotate: -1.5deg; white-space: nowrap; }
+.hcg { width: 400px; background: #fff; border-radius: 24px; padding: 22px 22px 18px; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 24px 48px -32px rgba(0,0,0,.35); font-family: var(--font-body); color: #111; white-space: normal; user-select: none; -webkit-user-select: none; }
+.hcg-ms { rotate: -.6deg; } .hcg-ttt { rotate: .6deg; }
+.hc-root .hcg button { cursor: pointer !important; font: inherit; color: inherit; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
+.hc-root .hcg button:disabled { cursor: default !important; }
+.hcg button:focus-visible { outline: 2px solid #8549FB; outline-offset: 2px; }
+.hcg-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.hcg-h h2 { margin: 0; font: 600 22px/1.15 var(--font-display); letter-spacing: -.02em; }
+.hcg-h p { margin: 4px 0 0; color: #6B6B6B; font-size: 14.5px; line-height: 1.4; }
+.hc-root .hcg .hcg-btn { flex: none; height: 40px; padding: 0 16px; border-radius: 12px; background: #F4F3F8; font-weight: 600; font-size: 14.5px; white-space: nowrap; transition: background .15s; }
+.hc-root .hcg .hcg-btn:hover { background: #F1EBFF; }
+.hcg-stat { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; font-size: 14.5px; color: #6B6B6B; }
+.hcg-stat b { color: #111; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hcg-stat .sp { flex: 1; }
+.hc-root .hcg .hcg-flag { height: 34px; padding: 0 12px; border-radius: 10px; background: #F4F3F8; font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+.hc-root .hcg .hcg-flag.on { background: #8549FB; color: #fff; }
+.hcg-flag i { width: 12px; height: 12px; background: currentColor; clip-path: polygon(18% 6%,18% 96%,30% 96%,30% 60%,92% 34%,18% 6%); }
+.hcg-msg { min-height: 24px; margin: 12px 0 0; font-weight: 600; font-size: 15px; }
+.hcg-msg.center { text-align: center; }
+.hcg-msg.win { color: #1E9E6A; } .hcg-msg.lose { color: #E5484D; }
+
+/* minesweeper */
+.hcg-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; touch-action: manipulation; }
+.hc-root .hcg .hcg-grid button { aspect-ratio: 1; border-radius: 8px; background: #EDEAF6; font-weight: 800; font-size: 16px; display: grid; place-items: center; transition: background .12s; }
+.hc-root .hcg .hcg-grid button:hover:not(.o) { background: #E2DBF6; }
+.hc-root .hcg .hcg-grid button.o { background: #fff; box-shadow: inset 0 0 0 1px #E8E8E8; cursor: default !important; }
+.hcg-grid button.f::after { content: ""; width: 46%; height: 46%; background: #8549FB; clip-path: polygon(18% 6%,18% 96%,30% 96%,30% 60%,92% 34%,18% 6%); }
+.hc-root .hcg .hcg-grid button.m { background: #FCE9EA; }
+.hcg-grid button.m::after { content: ""; width: 42%; height: 42%; border-radius: 50%; background: #111; box-shadow: 0 0 0 3px #FCE9EA, 0 0 0 4px #111; }
+.hc-root .hcg .hcg-grid button.boom { background: #E5484D; }
+.hcg-grid button.boom::after { background: #fff; box-shadow: none; }
+.hcg-grid button.x::after { content: ""; width: 44%; height: 44%; background: #6B6B6B; clip-path: polygon(15% 0,50% 35%,85% 0,100% 15%,65% 50%,100% 85%,85% 100%,50% 65%,15% 100%,0 85%,35% 50%,0 15%); }
+.hcg-grid .n1 { color: #8549FB; } .hcg-grid .n2 { color: #1E9E6A; } .hcg-grid .n3 { color: #E5484D; } .hcg-grid .n4 { color: #4B2BB8; }
+.hcg-grid .n5 { color: #B5651D; } .hcg-grid .n6 { color: #0E7C86; } .hcg-grid .n7 { color: #111; } .hcg-grid .n8 { color: #6B6B6B; }
+
+/* tic-tac-toe */
+.hcg-ttt-board { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 14px auto 0; }
+.hc-root .hcg .hcg-cell { aspect-ratio: 1; border-radius: 16px; background: #F4F3F8; display: grid; place-items: center; transition: background .15s; }
+.hc-root .hcg .hcg-cell:hover:not(:disabled) { background: #F1EBFF; }
+.hc-root .hcg .hcg-cell.w { background: #F1EBFF; }
+.hcg-cell svg { width: 52%; height: 52%; fill: none; stroke-width: 9; stroke-linecap: round; }
+.hcg-cell.X svg { stroke: #111; } .hcg-cell.O svg { stroke: #8549FB; }
+.hcg-cell svg path, .hcg-cell svg circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hcg-draw .35s ease-out forwards; }
+.hcg-cell svg path + path { animation-delay: .12s; }
+@keyframes hcg-draw { to { stroke-dashoffset: 0; } }
+.hcg-cover { position: absolute; inset: -6px; border-radius: 20px; display: grid; place-items: center; background: rgba(255,255,255,.78); }
+.hc-root .hcg .hcg-play { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px 0 18px; border-radius: 999px; background: #8549FB; color: #fff; font-weight: 700; font-size: 16px; white-space: nowrap; box-shadow: 0 10px 24px -10px rgba(133,73,251,.7); transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .15s; }
+.hc-root .hcg .hcg-play:hover { background: #6B37E8; transform: scale(1.04); }
+.hcg-play svg { width: 18px; height: 18px; fill: #fff; }
+.hcg-score { display: flex; justify-content: center; gap: 18px; margin: 14px 0 0; font-size: 14.5px; color: #6B6B6B; }
+.hcg-score b { color: #111; font-variant-numeric: tabular-nums; }
+
+/* Dhairya's ghost cursor (portalled to <body>, screen space) */
+.hcg-ghost { position: fixed; left: 0; top: 0; z-index: 58; pointer-events: none; display: flex; align-items: flex-start; will-change: transform; transform: translate3d(-200px, -200px, 0); font-family: var(--font-body); }
+.hcg-ghost svg { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); transition: transform .12s; }
+.hcg-ghost.click svg { transform: scale(.82); }
+.hcg-ghost .pill { margin: 16px 0 0 -4px; background: #8549FB; color: #fff; border-radius: 8px; padding: 5px 10px 6px; box-shadow: 0 6px 14px -6px rgba(91,43,214,.6); white-space: nowrap; }
+.hcg-ghost .pill b { display: block; font-weight: 700; font-size: 13.5px; line-height: 1.2; }
+.hcg-ghost .pill span { display: block; font-size: 13px; line-height: 1.25; opacity: .88; }
+@media (prefers-reduced-motion: reduce) { .hcg-cell svg path, .hcg-cell svg circle { animation: none; stroke-dashoffset: 0; } }
