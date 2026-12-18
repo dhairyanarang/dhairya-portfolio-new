@@ -108,6 +108,13 @@ html.cq3-vtx::view-transition { background: transparent; }
 html.cq3-vtx::view-transition-old(root) { display: none; }
 html.cq3-vtx::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.cq3-vtx .hc-ask { view-transition-name: cq3-ask; }
+/* the tree shadow normally sits above the page; while the card is lifted onto its own
+   layer for the morph, lift the shadow too, so it keeps falling across the card */
+html.cq3-vtx .lv { view-transition-name: cq3-leaves; }
+html.cq3-vtx::view-transition-group(cq3-leaves) { animation: none; z-index: 2; }
+html.cq3-vtx::view-transition-old(cq3-leaves) { display: none; }
+html.cq3-vtx::view-transition-new(cq3-leaves) { animation: none; mix-blend-mode: normal; }
+html.cq3-vtx::view-transition-group(cq3-ask) { z-index: 3; }
 html.cq3-vtx::view-transition-group(cq3-ask) { animation: none; }
 html.cq3-vtx::view-transition-old(cq3-ask) { display: none; }
 html.cq3-vtx::view-transition-new(cq3-ask) { animation: none; }
