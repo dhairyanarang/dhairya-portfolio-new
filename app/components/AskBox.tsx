@@ -109,7 +109,7 @@ export default function AskBox() {
       )}
       <form className="hc-ask-bar" onSubmit={submit} onClick={() => { if (msgs.length) setOpen(true) }}>
         <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
-          placeholder="How good is Dhairya?" aria-label="Ask a question about Dhairya" maxLength={300} />
+          placeholder="Ask anything about Dhairya’s work" aria-label="Ask a question about Dhairya" maxLength={300} />
         <button type="submit" aria-label="Send" disabled={busy || !q.trim()}>
           <svg viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5Z" /></svg>
         </button>

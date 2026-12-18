@@ -1,6 +1,6 @@
-# What the "How good is Dhairya?" chat knows
+# The AI assistant on dhairya.work: what it knows
 
-This file is everything the AI chat on dhairya.work knows about Dhairya, plus how
+This file is everything the AI assistant on dhairya.work knows about Dhairya, plus how
 it should behave. Edit it on GitHub (content/ai-context.md); the live site picks
 up changes about a minute after you commit. Keep facts true and current: the chat
 only knows what is written here.

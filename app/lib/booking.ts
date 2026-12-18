@@ -4,8 +4,8 @@
 //   Calendly: https://calendly.com/<you>/<event>
 //   Cal.com:  https://cal.com/<you>/<event>
 export const BOOKING: { provider: 'calendly' | 'cal'; link: string; label: string } = {
-  provider: 'calendly',
-  link: '',
+  provider: 'cal',
+  link: 'https://cal.com/dhairyanarang/intro',
   label: '30-minute intro call on Google Meet',
 }
 
