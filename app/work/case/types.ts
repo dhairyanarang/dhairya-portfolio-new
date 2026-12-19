@@ -31,6 +31,7 @@ export type Case = {
   chapters: Chapter[]
   results?: { n: string; l: string }[]
   resultsNote?: string
+  wins?: { t: string; d: string }[]  // what changed, in words, when numbers would say less
   note?: string                  // small print at the end
   iteration?: {
     kicker?: string

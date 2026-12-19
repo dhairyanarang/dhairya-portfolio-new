@@ -7,8 +7,8 @@ body:has(.wk-root) { height: auto; overflow: visible; background: #F4F4F4; }
 :is(.wk-root, .pg-root, .ab-root) :is(input, textarea) { cursor: text !important; }
 .wk-root { --inset: 16px; --fil: 24px; --purple: #8549FB; position: relative; min-height: 100vh; background: #F4F4F4; color: #111; font-family: var(--font-body); }
 .wk-frame { position: fixed; inset: var(--inset); border-radius: 32px; box-shadow: 0 0 0 80px #fff; pointer-events: none; z-index: 40; }
-.wk-root nav.sn-nav { position: fixed; z-index: 60; }
-.wk-root .sn-logo { position: fixed !important; z-index: 60; }
+.wk-root nav.sn-nav { position: fixed; z-index: 54; }  /* above the frame (40) and reading bar (50), under the leaf shadow (55), like home */
+.wk-root .sn-logo { position: fixed !important; z-index: 54; }
 .wk-root .hc-ask { position: fixed; z-index: 60; }
 
 .wk-head { position: fixed; z-index: 30; top: var(--inset); left: var(--inset); right: var(--inset); height: 210px; padding: 92px 60px 0;

@@ -148,6 +148,7 @@ export default function CaseV2({ slug }: { slug: string }) {
         ))}
         {c.iteration && !c.iterationAfter && <div className="cv-iter"><Iteration it={c.iteration} /></div>}
         {!c.noOutcome && <Row label="The outcome" statement={c.glance.outcome} text={c.resultsNote}>
+          {c.wins && <ol className="cv-wins">{c.wins.map(w => <li key={w.t}><b>{w.t}</b><span>{w.d}</span></li>)}</ol>}
           {c.results && <div className="cv-results">{c.results.map(r => <div key={r.l}><b><Count value={r.n} /></b><span>{r.l}</span></div>)}</div>}
         </Row>}
         {/* full-width pieces (a live prototype) close the story, right before the next project */}

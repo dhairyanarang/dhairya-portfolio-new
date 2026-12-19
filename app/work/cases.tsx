@@ -145,7 +145,7 @@ const studio: Case = {
   glance: {
     problem: 'Editing was the part I dreaded. Reels sat half-done for days, so I kept putting them off.',
     approach: 'One app for the whole loop, from idea to posted reel, with Claude as the editor and me as the director.',
-    outcome: 'I direct instead of edit, and the reels I used to put off now get made.',
+    outcome: 'One app now takes a reel from idea to posted, and I direct instead of edit.',
   },
   bentoBg: '#1A1A1C',
   bento: [
@@ -191,8 +191,12 @@ const studio: Case = {
       visual: <div className="v-stack"><Shot src={S + 'post-review.webp'} chrome="none" className="v-dark-shot" /><Shot src={S + 'posted.webp'} chrome="none" className="v-dark-shot" /></div>,
     },
   ],
-  results: [{ n: '1', l: 'app for ideas, edits, brand and posting' }, { n: '27', l: 'rounds of polish from making my own reels' }, { n: '0', l: 'posts without my click' }],
-  resultsNote: 'The real result is harder to count: editing stopped being the reason a reel didn’t get made.',
+  resultsNote: 'Editing used to be the reason a reel didn’t get made. Now it’s the quick part.',
+  wins: [
+    { t: 'Idea to post, end to end', d: 'Ideas, scripts, edits, captions and posting all happen in one app, so nothing gets lost between tools.' },
+    { t: 'Edits in my brand, one click to approve', d: 'Colours, type, captions, effects and sounds are set once. Every edit follows them, and I approve it with a click.' },
+    { t: 'Real performance, not guesses', d: 'Views and comments come back in after posting, with a note on what worked and what to try next.' },
+  ],
   note: 'The Ideas and insights screens are from the approved prototype, with sample data.',
   iteration: {
     subtle: true,

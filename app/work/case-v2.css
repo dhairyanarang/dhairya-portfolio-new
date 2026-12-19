@@ -53,6 +53,11 @@
 .cv-results > div { padding: 22px 18px 0 0; }
 .cv-results b { display: block; white-space: nowrap; font: 400 clamp(36px, 3.4vw, 52px)/1 var(--font-display); letter-spacing: -0.04em; color: var(--ink); }
 .cv-results > div > span { display: block; margin-top: 10px; font: 400 15px/1.4 var(--font-body); color: var(--muted); }
+.cv-wins { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 28px; border-top: 1px solid var(--line); counter-reset: win; }
+.cv-wins li { padding: 22px 0 0; counter-increment: win; }
+.cv-wins li::before { content: counter(win, decimal-leading-zero); display: block; margin-bottom: 12px; font: 500 13px/1 var(--font-body); color: #8549FB; }
+.cv-wins b { display: block; font: 500 clamp(19px, 1.5vw, 22px)/1.25 var(--font-display); letter-spacing: -0.02em; color: var(--ink); }
+.cv-wins span { display: block; margin-top: 10px; font: 400 15.5px/1.5 var(--font-body); color: var(--muted); }
 .cv-full > .cv-vis { grid-column: 1 / -1; margin-top: 56px; }
 .cv-iter .ci { padding-left: var(--pad); padding-right: var(--pad); max-width: none; }
 
