@@ -14,13 +14,13 @@ import AskBox from '@/app/components/AskBox'
 import { go } from '@/app/lib/go'
 import { useProto, SAMPLE_VIDEO } from '@/app/lib/prototype'
 
-const JOURNEY = [
+export const JOURNEY = [
   { when: 'October 2026', where: 'AlphaLaw', line: 'Designing AI workflows for US personal-injury law firms.' },
   { when: 'October 2025', where: 'Appeneure', line: 'Primary designer on 8+ shipped products for 6+ international clients.' },
   { when: 'November 2024', where: 'ONO Ark', line: 'Agri-tech startup in Bengaluru. Sole designer, merged scattered tools into one app for farmers.' },
 ]
 
-const BELIEFS = [
+export const BELIEFS = [
   { t: 'People first. Then pixels.', d: 'Every project starts with who it’s for and what their day looks like.' },
   { t: 'Simple is the hard part.', d: 'Most of the work is deciding what to leave out.' },
   { t: 'Build it to know it.', d: 'A working prototype answers questions a mockup can’t, so I build early.' },

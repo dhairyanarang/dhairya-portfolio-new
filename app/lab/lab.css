@@ -1,0 +1,11 @@
+.lab-bar { position: fixed; left: 14px; top: 14px; z-index: 9000; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 999px; background: rgba(17,17,17,.92); color: #fff; font: 500 13px/1 var(--font-body, system-ui); box-shadow: 0 12px 30px -12px rgba(0,0,0,.5); cursor: auto; }
+.lab-bar button, .lab-bar a { cursor: pointer; }
+.lab-tag { height: 28px; padding: 0 12px; border-radius: 999px; background: #8549FB; color: #fff; font: 700 12px/1 inherit; border: 0; }
+.lab-k { color: rgba(255,255,255,.55); padding-left: 2px; }
+.lab-seg { display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgba(255,255,255,.08); }
+.lab-seg button { height: 26px; padding: 0 11px; border-radius: 999px; border: 0; background: none; color: rgba(255,255,255,.8); font: inherit; }
+.lab-seg button:hover { color: #fff; }
+.lab-seg button.on { background: #fff; color: #111; }
+.lab-link { height: 28px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; color: #fff; text-decoration: none; background: rgba(255,255,255,.08); }
+.lab-link.on, .lab-link:hover { background: rgba(255,255,255,.18); }
+@media (max-width: 640px) { .lab-bar { left: 8px; right: 8px; top: auto; bottom: 8px; overflow-x: auto; } .lab-bar.shut { right: auto; } .lab-k { display: none; } }
