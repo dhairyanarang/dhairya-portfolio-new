@@ -99,6 +99,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
   const hero = useRef<HTMLElement>(null)
   const film = useRef<HTMLDivElement>(null)
   const reel = useRef<HTMLVideoElement>(null)
+  const [muted, setMuted] = useState(true)
 
   const open = (e: MouseEvent, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -111,6 +112,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
     const sec = hero.current!, f = film.current!, el = root.current!
     const slot = el.querySelector<HTMLElement>('.sh-name [data-slot]')!
     const name = el.querySelector<HTMLElement>('.sh-name')!
+    const meta = el.querySelector<HTMLElement>('.sh-meta-row')!
     let raf = 0, geo = { sx: 0, sy: 0, w: 0, h: 0, s0: 1, cx: 0, cy: 0 }
     let lastBlur = -1
     const measure = () => {
@@ -127,13 +129,15 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
       if (wide > room) name.style.fontSize = (base * room / wide).toFixed(2) + 'px'
       const sr = stage.getBoundingClientRect(), r = slot.getBoundingClientRect()
       const w = r.width, h = r.height
-      // at the start the reel is a big framed picture under the nav, like a cinema screen
+      // at the start the reel nearly fills the board, just under the nav
       const narrow = sr.width < 700
-      const pad = narrow ? 16 : Math.max(28, sr.width * 0.03)
-      const top = narrow ? 76 : 74
-      const W0 = Math.min(sr.width - pad * 2, (sr.height - top - (narrow ? 150 : 150)) * (w / h))
+      const side = narrow ? 10 : 18, top = narrow ? 66 : 70, foot = narrow ? 90 : 18
+      const W0 = Math.min(sr.width - side * 2, (sr.height - top - foot) * (w / h))
       const H0 = W0 * (h / w)
       geo = { sx: r.left - sr.left + w / 2, sy: r.top - sr.top + h / 2, w, h, s0: W0 / w, cx: sr.width / 2, cy: top + H0 / 2 }
+      // the small details sit just under the name, like a film slate
+      const nb = name.getBoundingClientRect()
+      meta.style.top = (nb.bottom - sr.top + (narrow ? 22 : 34)) + 'px'
       f.style.width = w + 'px'; f.style.height = h + 'px'
       f.style.left = (geo.sx - w / 2) + 'px'; f.style.top = (geo.sy - h / 2) + 'px'
       frame()
@@ -147,6 +151,9 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
       const dx = (geo.cx - geo.sx) * (1 - k), dy = (geo.cy - geo.sy) * (1 - k)
       f.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) scale(${s.toFixed(4)})`
       sec.style.setProperty('--k', k.toFixed(4))
+      meta.style.opacity = clamp((p - 0.36) / 0.22).toFixed(3)
+      // while the reel is the cinema screen, the ask bar and the rail step aside
+      el.classList.toggle('sh-cine', k < 0.55)
       // the name arrives out of a heavy blur and settles as the reel lands
       const a = clamp((p - 0.06) / 0.2), b = clamp((p - 0.1) / 0.55)
       // the blur moves in 2px steps, so the browser re-blurs a few dozen times, not every frame
@@ -166,6 +173,13 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
     return () => { removeEventListener('scroll', on); removeEventListener('resize', measure); cancelAnimationFrame(raf) }
   }, [variant])
 
+  // phones get the lighter 720p reel; set here so only one file ever downloads
+  useEffect(() => {
+    const v = reel.current; if (!v) return
+    v.src = innerWidth < 900 ? '/home/reel-720.mp4' : '/home/reel.mp4'
+    v.play().catch(() => {})
+  }, [])
+
   // sections fade up once as they arrive
   useEffect(() => {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' })
@@ -184,7 +198,8 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         <div className="sh-stage">
           <Name />
           <div className="sh-film" ref={film}>
-            <video ref={reel} src="/home/reel.mp4" poster="/home/reel-poster.webp" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: Notch, Content Studio and dMAT Prep" />
+            <video ref={reel} poster="/home/reel-poster.webp" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch, Content Studio and the archive" />
+            <button className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
           </div>
           <div className="sh-meta-row" aria-hidden="true">
             <span className="m-l">28.61° N / 77.21° E</span>

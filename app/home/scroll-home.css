@@ -3,36 +3,43 @@
 html:has(.sh-root) { height: auto; overflow-x: hidden; overflow-y: auto; background: #F4F4F4; }
 body:has(.sh-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .sh-root { --inset: 16px; --pad: clamp(24px, 6vw, 96px); position: relative; background: #F4F4F4; color: #111; font-family: var(--font-body); }
-.sh-board { background: #F4F4F4 radial-gradient(#D6D6D6 1.1px, transparent 1.2px) 0 0 / 22px 22px; }
+.sh-board { background: #F4F4F4; }
 .sh-page { background: #F2F1EE; }
 .sh-root, .sh-root * { cursor: auto !important; }
 .sh-root :is(a, button) , .sh-root :is(a, button) * { cursor: pointer !important; }
 .sh-page nav.sn-nav { position: fixed; z-index: 54; }
 .sh-page .sn-logo { position: fixed !important; z-index: 54; }
 .sh-root .hc-ask { position: fixed; z-index: 60; }
+.sh-root .hc-ask, .sh-root .sr-rail { transition: opacity .45s ease, translate .5s cubic-bezier(.22,1,.36,1); }
+.sh-cine .hc-ask { opacity: 0; translate: 0 24px; pointer-events: none; }
+.sh-cine .sr-rail { opacity: 0; translate: 24px 0; pointer-events: none; }
 
 /* ── the reel and the name ── */
 .sh-hero { position: relative; height: 270vh; }
 .sh-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
 .sh-board .sh-stage { top: var(--inset); height: calc(100vh - var(--inset) * 2); margin: 0 var(--inset); border-radius: 32px; }
 .sh-name { grid-area: 1 / 1; z-index: 2; text-align: center; font: 500 clamp(44px, 10.2vw, 190px)/.86 var(--font-body); letter-spacing: -0.035em; text-transform: uppercase; color: #111; pointer-events: none; opacity: 0; will-change: filter, opacity, transform; transform-origin: 50% 50%; }
-.sh-row { display: flex; align-items: flex-end; justify-content: center; gap: .1em; white-space: nowrap; }
-.sh-row.sub { margin-top: .04em; }
-.sh-slot { display: inline-block; width: 2.1em; height: 1.31em; flex: none; margin-bottom: -.02em; }
+.sh-row { display: flex; align-items: baseline; justify-content: center; gap: .12em; white-space: nowrap; }
+.sh-row.sub { margin-top: .02em; }
+/* the reel's resting place: its bottom edge on the name's baseline, like Shah Studios */
+.sh-slot { display: inline-block; height: 1.36em; aspect-ratio: 16 / 9; flex: none; align-self: baseline; }
 .sh-film { position: absolute; z-index: 3; border-radius: 4px; overflow: hidden; background: #111; transform-origin: 50% 50%; will-change: transform; }
 .sh-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* sits on the reel and shrinks with it, like Shah Studios' button */
+.sh-unmute { position: absolute; left: 1.4%; bottom: 2.4%; height: 7%; min-height: 0; padding: 0 3.2%; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #111; font: 600 clamp(4px, 1.6cqw, 18px)/1 var(--font-body); letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 6px 16px -8px rgba(0,0,0,.5); }
+.sh-film { container-type: inline-size; }
 /* small caps details under the reel, like a film slate */
-.sh-meta-row { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: 92px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; row-gap: 14px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; font-variant-numeric: tabular-nums; pointer-events: none; }
+.sh-meta-row { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); top: 70%; opacity: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; row-gap: 14px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; font-variant-numeric: tabular-nums; pointer-events: none; }
 .sh-board .sh-meta-row { left: calc(var(--pad) * .6); right: calc(var(--pad) * .6); }
 .sh-meta-row .m-l { justify-self: start; } .sh-meta-row .m-c { justify-self: center; } .sh-meta-row .m-r { justify-self: end; }
 .sh-meta-row .m-list { grid-column: 3; justify-self: end; text-align: left; }
 @media (max-width: 760px) {
   .sh-name { font-size: 15.2vw; }
   .sh-row:first-child { flex-wrap: wrap; row-gap: .06em; }
-  .sh-row:first-child .sh-slot { order: 3; width: 3.4em; height: 2.12em; }
+  .sh-row:first-child .sh-slot { order: 3; height: 2.1em; }
   .sh-row:first-child .sh-w:last-child { order: 2; }
   .sh-row.sub { font-size: .62em; }
-  .sh-meta-row { bottom: 84px; font-size: 10.5px; } .sh-meta-row .m-list { display: none; }
+  .sh-meta-row { font-size: 10.5px; } .sh-meta-row .m-list { display: none; }
 }
 
 /* ── body ── */
