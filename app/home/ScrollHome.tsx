@@ -174,10 +174,12 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
     return () => { removeEventListener('scroll', on); removeEventListener('resize', measure); cancelAnimationFrame(raf) }
   }, [variant])
 
-  // phones get the lighter 720p reel; set here so only one file ever downloads
+  // pick one file by how many pixels the screen really has: 720p for phones,
+  // 1080p for most laptops, 1440p for large or high-density screens
   useEffect(() => {
     const v = reel.current; if (!v) return
-    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=6' : '/home/reel.mp4?v=6'
+    const px = innerWidth * Math.min(2, devicePixelRatio || 1)
+    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=7' : px > 2200 ? '/home/reel-1440.mp4?v=7' : '/home/reel.mp4?v=7'
     v.play().catch(() => {})
   }, [])
 
@@ -199,7 +201,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         <div className="sh-stage">
           <Name />
           <div className="sh-film" ref={film}>
-            <video ref={reel} poster="/home/reel-poster.webp?v=6" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch, Content Studio and the archive" />
+            <video ref={reel} poster="/home/reel-poster.webp?v=7" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
             <button className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
           </div>
           <div className="sh-meta-row" aria-hidden="true">
