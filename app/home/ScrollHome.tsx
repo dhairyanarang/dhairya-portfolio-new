@@ -10,8 +10,8 @@
 // variant 'page' is a plain full-width page.
 //
 // Smoothness: the reel only ever moves by transform (one uniform scale and a
-// translate). The blur is a separate, pre-blurred copy of the name that fades out,
-// so no filter is recomputed while scrolling.
+// translate). The name is one layer whose blur and opacity change as you scroll;
+// the browser blurs it on the GPU, so the text itself is never redrawn.
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
@@ -43,20 +43,20 @@ function Arrow() {
 function Clock() {
   const [t, setT] = useState('')
   useEffect(() => {
-    const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
     const tick = () => setT(f.format(new Date()))
     tick(); const id = setInterval(tick, 1000)
     return () => clearInterval(id)
   }, [])
-  return <span suppressHydrationWarning>{t ? `${t} IST` : ''}</span>
+  return <span suppressHydrationWarning>{t ? `${t.replace(',', '')} IST` : ''}</span>
 }
 
-function Name({ blur }: { blur?: boolean }) {
+function Name() {
   return (
-    <div className={`sh-name${blur ? ' blur' : ' sharp'}`} aria-hidden={blur || undefined}>
+    <div className="sh-name">
       <div className="sh-row">
         <span className="sh-w">Dhairya</span>
-        <span className="sh-slot" data-slot={blur ? undefined : ''} />
+        <span className="sh-slot" data-slot="" />
         <span className="sh-w">Narang</span>
       </div>
       <div className="sh-row sub"><span className="sh-w">Product designer</span></div>
@@ -109,15 +109,31 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
   // "covers the stage" and "sits in the slot"
   useEffect(() => {
     const sec = hero.current!, f = film.current!, el = root.current!
-    const slot = el.querySelector<HTMLElement>('.sh-name.sharp [data-slot]')!
+    const slot = el.querySelector<HTMLElement>('.sh-name [data-slot]')!
+    const name = el.querySelector<HTMLElement>('.sh-name')!
     let raf = 0, geo = { sx: 0, sy: 0, w: 0, h: 0, s0: 1, cx: 0, cy: 0 }
+    let lastBlur = -1
     const measure = () => {
       // the slot's box inside the sticky stage, at rest
       const stage = sec.querySelector<HTMLElement>('.sh-stage')!
+      // the name always fits the stage, clear of the social rail
+      name.style.fontSize = ''
+      const base = parseFloat(getComputedStyle(name).fontSize)
+      const room = stage.clientWidth - (stage.clientWidth < 700 ? 32 : 150)
+      const wide = Math.max(...[...name.querySelectorAll<HTMLElement>('.sh-row')].map(r => {
+        const kids = [...r.children] as HTMLElement[], gap = parseFloat(getComputedStyle(r).columnGap) || 0
+        return kids.reduce((w, k) => w + k.offsetWidth, 0) + gap * (kids.length - 1)
+      }))
+      if (wide > room) name.style.fontSize = (base * room / wide).toFixed(2) + 'px'
       const sr = stage.getBoundingClientRect(), r = slot.getBoundingClientRect()
       const w = r.width, h = r.height
-      const cover = Math.max(sr.width / w, sr.height / h) * 1.002
-      geo = { sx: r.left - sr.left + w / 2, sy: r.top - sr.top + h / 2, w, h, s0: cover, cx: sr.width / 2, cy: sr.height / 2 }
+      // at the start the reel is a big framed picture under the nav, like a cinema screen
+      const narrow = sr.width < 700
+      const pad = narrow ? 16 : Math.max(28, sr.width * 0.03)
+      const top = narrow ? 76 : 74
+      const W0 = Math.min(sr.width - pad * 2, (sr.height - top - (narrow ? 150 : 150)) * (w / h))
+      const H0 = W0 * (h / w)
+      geo = { sx: r.left - sr.left + w / 2, sy: r.top - sr.top + h / 2, w, h, s0: W0 / w, cx: sr.width / 2, cy: top + H0 / 2 }
       f.style.width = w + 'px'; f.style.height = h + 'px'
       f.style.left = (geo.sx - w / 2) + 'px'; f.style.top = (geo.sy - h / 2) + 'px'
       frame()
@@ -131,7 +147,13 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
       const dx = (geo.cx - geo.sx) * (1 - k), dy = (geo.cy - geo.sy) * (1 - k)
       f.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) scale(${s.toFixed(4)})`
       sec.style.setProperty('--k', k.toFixed(4))
-      sec.style.setProperty('--sharp', clamp((p - 0.22) / 0.45).toFixed(4))
+      // the name arrives out of a heavy blur and settles as the reel lands
+      const a = clamp((p - 0.06) / 0.2), b = clamp((p - 0.1) / 0.55)
+      // the blur moves in 2px steps, so the browser re-blurs a few dozen times, not every frame
+      const blur = Math.round(36 * Math.pow(1 - b, 1.6) / 2) * 2
+      name.style.opacity = a.toFixed(3)
+      if (blur !== lastBlur) { name.style.filter = blur ? `blur(${blur}px)` : 'none'; lastBlur = blur }
+      name.style.transform = `scale(${(1 + 0.05 * (1 - b)).toFixed(4)})`
       // play only while the reel can be seen
       const v = reel.current
       if (v) { const show = r.bottom > 0 && r.top < vh; if (show && v.paused) v.play().catch(() => {}); if (!show && !v.paused) v.pause() }
@@ -160,16 +182,16 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
 
       <section className="sh-hero" ref={hero} aria-label="Dhairya Narang, product designer">
         <div className="sh-stage">
-          <Name blur />
           <Name />
           <div className="sh-film" ref={film}>
             <video ref={reel} src="/home/reel.mp4" poster="/home/reel-poster.webp" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: Notch, Content Studio and dMAT Prep" />
           </div>
-          <div className="sh-corner tl">New Delhi · 28.61° N, 77.21° E</div>
-          <div className="sh-corner tr"><Clock /></div>
-          <div className="sh-corner bl">Showreel · Notch, Content Studio, dMAT Prep</div>
-          <div className="sh-corner br">Design · Research · Build</div>
-          <div className="sh-hint" aria-hidden="true">Scroll</div>
+          <div className="sh-meta-row" aria-hidden="true">
+            <span className="m-l">28.61° N / 77.21° E</span>
+            <span className="m-c"><Clock /></span>
+            <span className="m-r">Design / Build</span>
+            <span className="m-list">Product design<br />AI workflows<br />Working prototypes</span>
+          </div>
         </div>
       </section>
 
