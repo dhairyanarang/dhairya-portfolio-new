@@ -177,7 +177,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
   // phones get the lighter 720p reel; set here so only one file ever downloads
   useEffect(() => {
     const v = reel.current; if (!v) return
-    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=4' : '/home/reel.mp4?v=4'
+    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=5' : '/home/reel.mp4?v=5'
     v.play().catch(() => {})
   }, [])
 
@@ -199,7 +199,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         <div className="sh-stage">
           <Name />
           <div className="sh-film" ref={film}>
-            <video ref={reel} poster="/home/reel-poster.webp?v=4" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch, Content Studio and the archive" />
+            <video ref={reel} poster="/home/reel-poster.webp?v=5" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch, Content Studio and the archive" />
             <button className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
           </div>
           <div className="sh-meta-row" aria-hidden="true">
