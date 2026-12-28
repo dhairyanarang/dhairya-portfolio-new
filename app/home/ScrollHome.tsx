@@ -123,7 +123,8 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
       const base = parseFloat(getComputedStyle(name).fontSize)
       const room = stage.clientWidth - (stage.clientWidth < 700 ? 32 : 150)
       const wide = Math.max(...[...name.querySelectorAll<HTMLElement>('.sh-row')].map(r => {
-        const kids = [...r.children] as HTMLElement[], gap = parseFloat(getComputedStyle(r).columnGap) || 0
+        const kids = [...r.children] as HTMLElement[], cs = getComputedStyle(r), gap = parseFloat(cs.columnGap) || 0
+        if (cs.flexDirection === 'column') return Math.max(...kids.map(k => k.offsetWidth))
         return kids.reduce((w, k) => w + k.offsetWidth, 0) + gap * (kids.length - 1)
       }))
       if (wide > room) name.style.fontSize = (base * room / wide).toFixed(2) + 'px'
@@ -134,7 +135,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
       const side = narrow ? 10 : 18, top = narrow ? 66 : 70, foot = narrow ? 90 : 18
       const W0 = Math.min(sr.width - side * 2, (sr.height - top - foot) * (w / h))
       const H0 = W0 * (h / w)
-      geo = { sx: r.left - sr.left + w / 2, sy: r.top - sr.top + h / 2, w, h, s0: W0 / w, cx: sr.width / 2, cy: top + H0 / 2 }
+      geo = { sx: r.left - sr.left + w / 2, sy: r.top - sr.top + h / 2, w, h, s0: W0 / w, cx: sr.width / 2, cy: narrow ? sr.height * 0.44 : top + H0 / 2 }
       // the small details sit just under the name, like a film slate
       const nb = name.getBoundingClientRect()
       meta.style.top = (nb.bottom - sr.top + (narrow ? 22 : 34)) + 'px'

@@ -34,12 +34,13 @@ body:has(.sh-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .sh-meta-row .m-l { justify-self: start; } .sh-meta-row .m-c { justify-self: center; } .sh-meta-row .m-r { justify-self: end; }
 .sh-meta-row .m-list { grid-column: 3; justify-self: end; text-align: left; }
 @media (max-width: 760px) {
-  .sh-name { font-size: 15.2vw; }
-  .sh-row:first-child { flex-wrap: wrap; row-gap: .06em; }
-  .sh-row:first-child .sh-slot { order: 3; height: 2.1em; }
-  .sh-row:first-child .sh-w:last-child { order: 2; }
-  .sh-row.sub { font-size: .62em; }
-  .sh-meta-row { font-size: 10.5px; } .sh-meta-row .m-list { display: none; }
+  /* on a phone it stacks like a poster: name, the reel, surname, role */
+  .sh-name { font-size: 17vw; line-height: .9; }
+  .sh-row:first-child { flex-direction: column; align-items: center; gap: .08em; }
+  .sh-row:first-child .sh-slot { height: auto; width: 84vw; aspect-ratio: 16 / 9; align-self: center; margin: .06em 0; }
+  .sh-row.sub { font-size: .6em; margin-top: .1em; }
+  .sh-meta-row { display: flex; justify-content: space-between; font-size: 10.5px; }
+  .sh-meta-row .m-r, .sh-meta-row .m-list { display: none; }
 }
 
 /* ── body ── */
