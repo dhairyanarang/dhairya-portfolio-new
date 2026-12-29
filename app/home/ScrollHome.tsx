@@ -179,7 +179,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
   useEffect(() => {
     const v = reel.current; if (!v) return
     const px = innerWidth * Math.min(2, devicePixelRatio || 1)
-    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=7' : px > 2200 ? '/home/reel-1440.mp4?v=7' : '/home/reel.mp4?v=7'
+    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=8' : px > 2200 ? '/home/reel-1440.mp4?v=8' : '/home/reel.mp4?v=8'
     v.play().catch(() => {})
   }, [])
 
@@ -201,7 +201,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         <div className="sh-stage">
           <Name />
           <div className="sh-film" ref={film}>
-            <video ref={reel} poster="/home/reel-poster.webp?v=7" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
+            <video ref={reel} poster="/home/reel-poster.webp?v=8" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
             <button className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
           </div>
           <div className="sh-meta-row" aria-hidden="true">
