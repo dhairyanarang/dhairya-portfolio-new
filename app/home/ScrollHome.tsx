@@ -3,7 +3,7 @@
 // The scroll home (lab only for now). It opens on a reel cut from the project
 // walkthroughs. As you scroll, the reel shrinks into the gap in "Dhairya ___ Narang"
 // while the name comes into focus (after shahstudios.xyz). Then everything at a
-// glance: who I am, where I've worked, what I hold to, selected work, the archive
+// glance: who I am, where I've worked, what I hold to, selected work
 // and a way to start a project.
 //
 // variant 'board' keeps the dotted board frame (content scrolls inside it, like Work);
@@ -22,19 +22,11 @@ import AskBox from '@/app/components/AskBox'
 import { go } from '@/app/lib/go'
 import { PROJECTS } from '@/app/work/projects'
 import { JOURNEY, BELIEFS } from '@/app/about/AboutV2'
-import { ITEMS } from '@/app/archive/items'
+import WorkPreview from '@/app/work/WorkPreview'
 import './scroll-home.css'
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const ease = (t: number) => 1 - Math.pow(1 - t, 3)
-
-// the picture for each selected project, and its walkthrough for hover
-const MEDIA: Record<string, { img: string; video?: string; phones?: string[] }> = {
-  'dmat-prep': { img: '/work/dmat/landing.webp', video: '/work/dmat/walk.mp4' },
-  'era-fit': { img: '', phones: ['/work/era/onboarding-1.webp', '/work/era/core-1.webp', '/work/era/core-4.webp'] },
-  notch: { img: '/work/notch/walk-poster.webp', video: '/work/notch/walk-crop.mp4' },
-  'content-studio': { img: '/work/studio/walk-poster.webp', video: '/work/studio/walk.mp4' },
-}
 
 function Arrow() {
   return <svg className="sh-arw" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
@@ -65,23 +57,12 @@ function Name() {
 }
 
 function WorkRow({ p, i, onOpen }: { p: (typeof PROJECTS)[number]; i: number; onOpen: (e: MouseEvent, href: string) => void }) {
-  const m = MEDIA[p.slug]
-  const vid = useRef<HTMLVideoElement>(null)
   const href = `/work/${p.slug}`
-  const enter = () => { const v = vid.current; if (v) { v.currentTime = 0; v.play().catch(() => {}) } }
-  const leave = () => vid.current?.pause()
   return (
-    <a className="sh-proj sh-rv" href={href} onClick={e => onOpen(e, href)} onMouseEnter={enter} onMouseLeave={leave} style={{ ['--d' as string]: `${i * 60}ms` }}>
-      <div className="sh-media" style={{ background: p.tint }}>
-        {m.phones ? (
-          <div className="sh-phones">{m.phones.map(s => /* eslint-disable-next-line @next/next/no-img-element */ <img key={s} src={s} alt="" loading="lazy" />)}</div>
-        ) : (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={m.img} alt="" loading="lazy" />
-            {m.video && <video ref={vid} src={m.video} muted playsInline loop preload="none" aria-hidden="true" />}
-          </>
-        )}
+    <a className="sh-proj sh-rv" href={href} onClick={e => onOpen(e, href)} style={{ ['--d' as string]: `${i * 60}ms` }}>
+      {/* the same picture the Work page uses for this project */}
+      <div className="sh-media">
+        <WorkPreview slug={p.slug} />
       </div>
       <div className="sh-pinfo">
         <span className="sh-meta">{p.kind} · {p.platform} · {p.year}</span>
@@ -179,7 +160,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
   useEffect(() => {
     const v = reel.current; if (!v) return
     const px = innerWidth * Math.min(2, devicePixelRatio || 1)
-    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=8' : px > 2200 ? '/home/reel-1440.mp4?v=8' : '/home/reel.mp4?v=8'
+    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=9' : px > 2200 ? '/home/reel-1440.mp4?v=9' : '/home/reel.mp4?v=9'
     v.play().catch(() => {})
   }, [])
 
@@ -190,8 +171,6 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
     return () => io.disconnect()
   }, [variant])
 
-  const strip = ITEMS.filter((_, i) => i % 2 === 0).slice(0, 14)
-
   return (
     <div className={`sh-root sh-${variant}${variant === 'board' ? ' wk-root' : ''}`} ref={root}>
       {variant === 'board' && <div className="wk-frame" aria-hidden="true" />}
@@ -201,7 +180,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         <div className="sh-stage">
           <Name />
           <div className="sh-film" ref={film}>
-            <video ref={reel} poster="/home/reel-poster.webp?v=8" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
+            <video ref={reel} poster="/home/reel-poster.webp?v=9" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
             <button className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
           </div>
           <div className="sh-meta-row" aria-hidden="true">
@@ -257,24 +236,6 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
           <div className="sh-projs">
             {PROJECTS.map((p, i) => <WorkRow key={p.slug} p={p} i={i} onOpen={open} />)}
           </div>
-        </section>
-
-        <section className="sh-sec sh-arch">
-          <div className="sh-headrow sh-rv">
-            <div>
-              <span className="sh-k">The archive</span>
-              <h2 className="sh-mid">Older projects, early sprints and screens that didn’t make the case studies.</h2>
-            </div>
-            <a className="sh-link" href="/archive" onClick={e => open(e, '/archive')}>Explore the archive <Arrow /></a>
-          </div>
-          <a className="sh-strip" href="/archive" onClick={e => open(e, '/archive')} aria-label="Explore the archive">
-            <div className="sh-track">
-              {[...strip, ...strip].map((it, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={`/archive/${it.id}.webp`} alt="" loading="lazy" style={{ aspectRatio: `${it.w} / ${it.h}` }} />
-              ))}
-            </div>
-          </a>
         </section>
 
         <section className="sh-sec sh-cta sh-rv">

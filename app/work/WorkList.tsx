@@ -13,26 +13,7 @@ import SocialRail from '@/app/components/SocialRail'
 import AskBox from '@/app/components/AskBox'
 import { go } from '@/app/lib/go'
 import { PROJECTS, LIST } from './projects'
-import { SHOWCASE } from './showcase'
-import DeskMockup, { MOCKUPS } from './DeskMockup'
-import PosterVideo from '@/app/components/PosterVideo'
-
-function Preview({ slug, first }: { slug: string; first?: boolean }) {
-  const p = PROJECTS.find(x => x.slug === slug)!
-  const l = LIST[slug]
-  const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const v = ref.current
-    if (!v) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.35 })
-    io.observe(v)
-    return () => io.disconnect()
-  }, [])
-  if (MOCKUPS[slug]) return <DeskMockup slug={slug} video={l.video} poster={l.poster} priority={first} />
-  if (l.video) return <PosterVideo ref={ref} src={l.video} poster={l.poster} priority={first} />
-  const Hero = SHOWCASE[p.art].Hero
-  return <div className="wk-art"><Hero /></div>
-}
+import Preview from './WorkPreview'
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 

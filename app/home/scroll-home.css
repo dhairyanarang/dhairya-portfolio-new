@@ -77,16 +77,12 @@ a:hover > .sh-arw, a:hover .sh-more .sh-arw { transform: translateX(4px); }
 .sh-headrow .sh-k { margin-bottom: 14px; }
 .sh-projs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 36px); }
 .sh-proj { display: block; color: inherit; text-decoration: none; }
-.sh-media { position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.05); }
-.sh-media > img, .sh-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.22,1,.36,1); }
-.sh-media video { opacity: 0; transition: opacity .35s; }
-.sh-proj:hover .sh-media video { opacity: 1; }
-.sh-proj:hover .sh-media > img { transform: scale(1.03); }
-.sh-phones { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 4%; padding: 6% 8% 0; }
-.sh-phones img { height: 108%; aspect-ratio: 348 / 720; object-fit: cover; border-radius: 18px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.8); transition: transform .7s cubic-bezier(.22,1,.36,1); }
-.sh-phones img:nth-child(2) { transform: translateY(-5%); }
-.sh-proj:hover .sh-phones img:nth-child(1) { transform: translateY(-3%) rotate(-2deg); }
-.sh-proj:hover .sh-phones img:nth-child(3) { transform: translateY(-3%) rotate(2deg); }
+/* the picture is the Work page's own (WorkPreview), at the Work card's proportions */
+.sh-media { position: relative; aspect-ratio: 730 / 528; border-radius: 20px; overflow: hidden; background: #E2E2E2; box-shadow: 0 0 0 1px rgba(0,0,0,.05);
+  transition: box-shadow .3s; }
+.sh-media > video, .sh-media > .wk-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sh-media > .wk-art > * { width: 100%; height: 100%; }
+.sh-proj:hover .sh-media { box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 30px 60px -30px rgba(0,0,0,.4); }
 .sh-pinfo { padding: 18px 4px 0; }
 .sh-meta { font: 500 13.5px/1 var(--font-body); color: #777; }
 .sh-pinfo h3 { margin: 10px 0 6px; font: 500 clamp(26px, 2.4vw, 36px)/1.05 var(--font-display); letter-spacing: -0.035em; }
