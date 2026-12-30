@@ -1,6 +1,6 @@
 'use client'
 
-// The scroll home (lab only for now). It opens on a reel that fills the whole board.
+// The scroll home. It opens on a reel that fills the whole board.
 // As you scroll, the view pulls back like a camera (after shahstudios.xyz): the reel,
 // the name and the role are one picture that scales down as a whole, until the reel
 // sits in the gap in "Dhairya ___ Narang". On the way, "Product" and "designer" close

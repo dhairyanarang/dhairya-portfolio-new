@@ -19,7 +19,7 @@ body:has(.work-page) {
   min-height: 100vh;
   background: #ffffff;
   color: #0a0a0a;
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  font-family: var(--font-body);
   overflow: hidden;
   /* Open transition (runs on mount) — matches the About page. Opacity-only ON
      PURPOSE so the page root never becomes a containing block for the

@@ -1,6 +1,6 @@
 /* ── Case study ─────────────────────────────────────────────────────────────
    A native extension of the portfolio. Inherits the existing system:
-   Space Grotesk, the warm off-white palette (home #EDE8E0 / panels #F5F2EC),
+   Fustat (it was Space Grotesk), the warm off-white palette (home #EDE8E0 / panels #F5F2EC),
    the #0a0a0a ink + muted greys, the About accent (#e01e5a) and emphasis indigo
    (#3014b8), the About back button + footer, and About's reveal-on-scroll motion.
    No new tokens are invented — these mirror values already used across the app. */
@@ -33,7 +33,7 @@ body:has(.cs-page) {
   min-height: 100vh;
   background: #ffffff;
   color: var(--ink);
-  font-family: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  font-family: var(--font-body);
   overflow-x: clip;
   /* Open transition (mount). Opacity-only ON PURPOSE: a transform here would
      make this element a containing block for the position:fixed back button

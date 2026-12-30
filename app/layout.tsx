@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Space_Grotesk } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import '@fontsource-variable/fustat'
 import './globals.css'
@@ -25,13 +24,6 @@ import PageSignal from './components/PageSignal'
 // script). The <Clarity> component skips localhost/dev, so only real visitors
 // are recorded.
 const CLARITY_ID = 'xbzd0yoa6p'
-
-// Space Grotesk is kept for the legacy case-study pages.
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-space-grotesk',
-})
 
 const LAB = process.env.NEXT_PUBLIC_SITE_MODE === 'lab'
 const TITLE = 'Dhairya Narang, Product Designer'
@@ -74,7 +66,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: HELLO_SEEN }} />
       </head>
-      <body className={`${spaceGrotesk.variable}`}>
+      <body>
         {children}
         <PageSignal />
         <LeafShadows />

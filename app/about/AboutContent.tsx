@@ -149,7 +149,7 @@ export default function AboutContent() {
   return (
     <main
       className="about-page"
-      style={{ fontFamily: "var(--font-space-grotesk), 'Space Grotesk', sans-serif" }}
+      style={{ fontFamily: 'var(--font-body)' }}
     >
       <Link href="/" className="about-back" aria-label="Back to Canvas" onClick={handleBack}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
