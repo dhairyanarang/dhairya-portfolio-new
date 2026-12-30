@@ -1,19 +1,22 @@
 'use client'
 
-// The scroll home (lab only for now). It opens on a reel cut from the project
-// walkthroughs. As you scroll, the reel shrinks into the gap in "Dhairya ___ Narang"
-// while the name comes into focus (after shahstudios.xyz). Then everything at a
-// glance: who I am, where I've worked, what I hold to, selected work
-// and a way to start a project.
+// The scroll home (lab only for now). It opens on a reel that fills the whole board.
+// As you scroll, the view pulls back like a camera (after shahstudios.xyz): the reel,
+// the name and the role are one picture that scales down as a whole, until the reel
+// sits in the gap in "Dhairya ___ Narang". On the way, "Product" and "designer" close
+// in from either side of the reel, the name row drifts a touch left and the role a touch
+// right, and the type comes out of a blur. Then: who I am, what I hold to, selected
+// work and a way to start a project.
 //
 // variant 'board' keeps the dotted board frame (content scrolls inside it, like Work);
 // variant 'page' is a plain full-width page.
 //
-// Smoothness: the reel only ever moves by transform (one uniform scale and a
-// translate). The name is one layer whose blur and opacity change as you scroll;
-// the browser blurs it on the GPU, so the text itself is never redrawn.
+// Smoothness: everything moves by transform only (one scale and translate for the
+// whole picture, a translate for each moving word). Scroll is eased toward, so the
+// picture glides into place after you stop, like Shah Studios' smooth scroll. The
+// Unmute button sits outside the scaled picture, so its text is always drawn sharp.
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import SiteNav from '@/app/components/SiteNav'
 import SiteFooter from '@/app/components/SiteFooter'
@@ -21,12 +24,13 @@ import SocialRail from '@/app/components/SocialRail'
 import AskBox from '@/app/components/AskBox'
 import { go } from '@/app/lib/go'
 import { PROJECTS } from '@/app/work/projects'
-import { JOURNEY, BELIEFS } from '@/app/about/AboutV2'
+import { BELIEFS } from '@/app/about/AboutV2'
 import WorkPreview from '@/app/work/WorkPreview'
 import './scroll-home.css'
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const ease = (t: number) => 1 - Math.pow(1 - t, 3)
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+const easeInOut = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 function Arrow() {
   return <svg className="sh-arw" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
@@ -46,13 +50,58 @@ function Clock() {
 function Name() {
   return (
     <div className="sh-name">
-      <div className="sh-row">
+      <div className="sh-row r1">
         <span className="sh-w">Dhairya</span>
         <span className="sh-slot" data-slot="" />
         <span className="sh-w">Narang</span>
       </div>
-      <div className="sh-row sub"><span className="sh-w">Product designer</span></div>
+      <div className="sh-row sub r2"><span className="sh-w w-a">Product</span><span className="sh-w w-b">designer</span></div>
     </div>
+  )
+}
+
+// "About", in three layouts to compare on the lab (/?about=a, b or c). All straight and
+// on the grid: the photo square, upright, with the reel's small corners.
+const P1 = 'I’m Dhairya, a product designer in Delhi. I taught myself design after a marketing degree, then shipped 8+ products for clients across fitness, HR, SaaS and law. Today I design AI workflows at AlphaLaw.'
+const P2 = 'Outside work I build my own tools with Claude Code, from the first sketch to the version people use every day.'
+const LINE = 'I turn napkin sketches into products people love using.'
+type AboutV = 'a' | 'b' | 'c'
+const noSub = () => () => {}
+const readAboutV = (): AboutV => { const q = new URLSearchParams(location.search).get('about'); return q === 'b' || q === 'c' ? q : 'a' }
+
+function About({ v, onOpen }: { v: AboutV; onOpen: (e: MouseEvent, href: string) => void }) {
+  const link = <a className="sh-link" href="/about" onClick={e => onOpen(e, '/about')}>More about me <Arrow /></a>
+  // eslint-disable-next-line @next/next/no-img-element
+  const photo = <img src="/about/portrait.webp" alt="Dhairya Narang" loading="lazy" />
+  const cap = <figcaption><span>Dhairya Narang</span><span>Delhi, IN</span></figcaption>
+  if (v === 'b') return (
+    <section className="sh-sec sh-about ab-b">
+      <div className="ab-top sh-rv"><span className="ab-label">About</span><h2 className="sh-big">{LINE}</h2></div>
+      <div className="ab-cols sh-rv">
+        <figure>{photo}{cap}</figure>
+        <p>{P1}</p>
+        <p>{P2}</p>
+        <div className="ab-end">{link}</div>
+      </div>
+    </section>
+  )
+  if (v === 'c') return (
+    <section className="sh-sec sh-about ab-c">
+      <figure className="sh-rv">{photo}</figure>
+      <h2 className="sh-big sh-rv">{LINE}</h2>
+      <div className="ab-copy sh-rv"><p>{P1} {P2}</p>{link}</div>
+    </section>
+  )
+  return (
+    <section className="sh-sec sh-about ab-a">
+      <h2 className="sh-big sh-rv">{LINE}</h2>
+      <div className="ab-side sh-rv">
+        <figure>{photo}{cap}</figure>
+        <p>{P1}</p>
+        <p>{P2}</p>
+        {link}
+      </div>
+    </section>
   )
 }
 
@@ -91,29 +140,38 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
   const router = useRouter()
   const root = useRef<HTMLDivElement>(null)
   const hero = useRef<HTMLElement>(null)
+  const comp = useRef<HTMLDivElement>(null)
   const film = useRef<HTMLDivElement>(null)
+  const unmute = useRef<HTMLButtonElement>(null)
   const reel = useRef<HTMLVideoElement>(null)
   const [muted, setMuted] = useState(true)
+  // which About layout to show (lab trial): /?about=b or /?about=c, otherwise a
+  const aboutV = useSyncExternalStore(noSub, readAboutV, () => 'a' as AboutV)
 
   const open = (e: MouseEvent, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault(); go(router, href)
   }
 
-  // the reel: measure where the slot is, then each frame place the film between
-  // "covers the stage" and "sits in the slot"
+  // the pull-back: measure the picture at rest, then each frame scale it between
+  // "the reel covers the board" and "the reel sits in the slot"
   useEffect(() => {
-    const sec = hero.current!, f = film.current!, el = root.current!
-    const slot = el.querySelector<HTMLElement>('.sh-name [data-slot]')!
+    const sec = hero.current!, el = root.current!, c = comp.current!, f = film.current!, u = unmute.current!
+    const stage = sec.querySelector<HTMLElement>('.sh-stage')!
     const name = el.querySelector<HTMLElement>('.sh-name')!
+    const slot = name.querySelector<HTMLElement>('[data-slot]')!
+    const r1 = name.querySelector<HTMLElement>('.r1')!
+    const wa = name.querySelector<HTMLElement>('.w-a')!, wb = name.querySelector<HTMLElement>('.w-b')!
     const meta = el.querySelector<HTMLElement>('.sh-meta-row')!
-    let raf = 0, geo = { sx: 0, sy: 0, w: 0, h: 0, s0: 1, cx: 0, cy: 0 }
-    let lastBlur = -1
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0, last = 0, cur = -1, lastBlur = -1, moving = false
+    let g = { W: 0, H: 0, fx: 0, fy: 0, fw: 0, fh: 0, s0: 1, px: 0, py: 0, oa: 0, ob: 0, d1: 0, d2: 0 }
+    const target = (r = sec.getBoundingClientRect()) => clamp(-r.top / Math.max(1, r.height - innerHeight))
     const measure = () => {
-      // the slot's box inside the sticky stage, at rest
-      const stage = sec.querySelector<HTMLElement>('.sh-stage')!
-      // the name always fits the stage, clear of the social rail
+      // measure everything at rest, untransformed
+      c.style.transform = r1.style.transform = wa.style.transform = wb.style.transform = f.style.transform = 'none'
       name.style.fontSize = ''
+      // the name always fits the board, clear of the social rail
       const base = parseFloat(getComputedStyle(name).fontSize)
       const room = stage.clientWidth - (stage.clientWidth < 700 ? 32 : 150)
       const wide = Math.max(...[...name.querySelectorAll<HTMLElement>('.sh-row')].map(r => {
@@ -122,43 +180,68 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         return kids.reduce((w, k) => w + k.offsetWidth, 0) + gap * (kids.length - 1)
       }))
       if (wide > room) name.style.fontSize = (base * room / wide).toFixed(2) + 'px'
-      const sr = stage.getBoundingClientRect(), r = slot.getBoundingClientRect()
-      const w = r.width, h = r.height
-      // at the start the reel nearly fills the board, just under the nav
-      const narrow = sr.width < 700
-      const side = narrow ? 10 : 18, top = narrow ? 66 : 70, foot = narrow ? 90 : 18
-      const W0 = Math.min(sr.width - side * 2, (sr.height - top - foot) * (w / h))
-      const H0 = W0 * (h / w)
-      geo = { sx: r.left - sr.left + w / 2, sy: r.top - sr.top + h / 2, w, h, s0: W0 / w, cx: sr.width / 2, cy: narrow ? sr.height * 0.44 : top + H0 / 2 }
+      const cr = c.getBoundingClientRect(), sr = slot.getBoundingClientRect()
+      const ar = wa.getBoundingClientRect(), br = wb.getBoundingClientRect()
+      const W = cr.width, H = cr.height, fx = sr.left - cr.left, fy = sr.top - cr.top, fw = sr.width, fh = sr.height
+      // at the start the reel covers the whole board
+      const s0 = Math.max(W / fw, H / fh) * 1.001
+      // one fixed point the picture shrinks toward, so the reel goes from the board's
+      // centre to the slot in a single smooth pull-back
+      const cx = fx + fw / 2, cy = fy + fh / 2
+      const fs = parseFloat(getComputedStyle(name).fontSize), row = getComputedStyle(r1).flexDirection !== 'column'
+      g = { W, H, fx, fy, fw, fh, s0, px: (W / 2 - s0 * cx) / (1 - s0), py: (H / 2 - s0 * cy) / (1 - s0),
+        // "Product" starts against the reel's left edge, "designer" against its right
+        oa: fx - (ar.right - cr.left), ob: fx + fw - (br.left - cr.left),
+        // the name row settles a touch left, the role a touch right
+        d1: row ? fs * 0.1 : 0, d2: row ? -fs * 0.28 : 0 }
+      f.style.width = fw + 'px'; f.style.height = fh + 'px'; f.style.left = fx + 'px'; f.style.top = fy + 'px'
       // the small details sit just under the name, like a film slate
       const nb = name.getBoundingClientRect()
-      meta.style.top = (nb.bottom - sr.top + (narrow ? 22 : 34)) + 'px'
-      f.style.width = w + 'px'; f.style.height = h + 'px'
-      f.style.left = (geo.sx - w / 2) + 'px'; f.style.top = (geo.sy - h / 2) + 'px'
-      frame()
+      meta.style.top = (nb.bottom - cr.top + (W < 700 ? 22 : 34)) + 'px'
+      cur = target(); lastBlur = -1
+      draw(cur)
+      el.classList.add('sh-ready')
     }
-    const frame = () => {
-      raf = 0
-      const r = sec.getBoundingClientRect(), vh = innerHeight
-      const p = clamp(-r.top / Math.max(1, r.height - vh))
-      const k = ease(clamp(p / 0.62))                      // shrink over the first 62%
-      const s = geo.s0 + (1 - geo.s0) * k
-      const dx = (geo.cx - geo.sx) * (1 - k), dy = (geo.cy - geo.sy) * (1 - k)
-      f.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) scale(${s.toFixed(4)})`
-      sec.style.setProperty('--k', k.toFixed(4))
-      meta.style.opacity = clamp((p - 0.36) / 0.22).toFixed(3)
+    const draw = (q: number) => {
+      const k = easeInOut(clamp(q / 0.7))                // the pull-back, over the first 70%
+      const S = g.s0 + (1 - g.s0) * k
+      c.style.transform = `translate3d(${(g.px * (1 - S)).toFixed(2)}px,${(g.py * (1 - S)).toFixed(2)}px,0) scale(${S.toFixed(5)})`
+      // "Product" and "designer" close in from either side of the reel
+      const m = easeOut(clamp(k / 0.8))
+      // the last stretch: the name row drifts left into place, the role right
+      const n = easeOut(clamp((k - 0.45) / 0.55))
+      const d1 = g.d1 * (1 - n), d2 = g.d2 * (1 - n)
+      r1.style.transform = f.style.transform = `translate3d(${d1.toFixed(2)}px,0,0)`
+      wa.style.transform = `translate3d(${(g.oa * (1 - m) + d2).toFixed(2)}px,0,0)`
+      wb.style.transform = `translate3d(${(g.ob * (1 - m) + d2).toFixed(2)}px,0,0)`
+      // the type comes out of a blur, clear before the reel lands (1px steps)
+      const blur = Math.round(9 * Math.pow(1 - clamp(k / 0.78), 1.5))
+      // (each word is blurred on its own layer, so a word moving never forces a re-blur)
+      if (blur !== lastBlur) { name.style.setProperty('--blur', blur ? `blur(${blur}px)` : 'none'); lastBlur = blur }
+      meta.style.opacity = clamp((q - 0.5) / 0.2).toFixed(3)
       // while the reel is the cinema screen, the ask bar and the rail step aside
       el.classList.toggle('sh-cine', k < 0.55)
-      // the name arrives out of a heavy blur and settles as the reel lands
-      const a = clamp((p - 0.06) / 0.2), b = clamp((p - 0.1) / 0.55)
-      // the blur moves in 2px steps, so the browser re-blurs a few dozen times, not every frame
-      const blur = Math.round(36 * Math.pow(1 - b, 1.6) / 2) * 2
-      name.style.opacity = a.toFixed(3)
-      if (blur !== lastBlur) { name.style.filter = blur ? `blur(${blur}px)` : 'none'; lastBlur = blur }
-      name.style.transform = `scale(${(1 + 0.05 * (1 - b)).toFixed(4)})`
+      // Unmute rides the reel's lower left corner (kept inside the board), drawn at its own size
+      const X = g.px * (1 - S) + S * (g.fx + d1), B = g.py * (1 - S) + S * (g.fy + g.fh)
+      const bs = clamp(S * g.fw / 900, 0.72, 1)
+      u.style.transform = `translate3d(${(Math.max(X, 0) + 16 * bs).toFixed(1)}px,${(Math.min(B, g.H) - 16 * bs).toFixed(1)}px,0) scale(${bs.toFixed(3)})`
+    }
+    const frame = (t: number) => {
+      raf = 0
+      // read before any write, so the browser never has to lay out mid-frame
+      const r = sec.getBoundingClientRect(), p = target(r), dt = last ? Math.min(64, t - last) : 16; last = t
+      // ease toward where the page is, so the picture glides into place
+      cur = still ? p : cur + (p - cur) * (1 - Math.exp(-dt / 110))
+      if (Math.abs(p - cur) < 0.0004) cur = p
+      draw(cur)
+      const busy = cur !== p
+      // keep the picture on its own layer while it moves; let go when it rests, so the
+      // browser redraws the type sharp at its final size
+      if (busy !== moving) { moving = busy; for (const n of [c, r1, wa, wb]) n.style.willChange = busy ? 'transform' : 'auto' }
+      if (busy) raf = requestAnimationFrame(frame); else last = 0
       // play only while the reel can be seen
       const v = reel.current
-      if (v) { const show = r.bottom > 0 && r.top < vh; if (show && v.paused) v.play().catch(() => {}); if (!show && !v.paused) v.pause() }
+      if (v) { const show = r.bottom > 0 && r.top < innerHeight; if (show && v.paused) v.play().catch(() => {}); if (!show && !v.paused) v.pause() }
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(frame) }
     measure()
@@ -182,7 +265,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' })
     root.current!.querySelectorAll('.sh-rv').forEach(n => io.observe(n))
     return () => io.disconnect()
-  }, [variant])
+  }, [variant, aboutV])
 
   return (
     <div className={`sh-root sh-${variant}${variant === 'board' ? ' wk-root' : ''}`} ref={root}>
@@ -191,11 +274,14 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
 
       <section className="sh-hero" ref={hero} aria-label="Dhairya Narang, product designer">
         <div className="sh-stage">
-          <Name />
-          <div className="sh-film" ref={film}>
-            <video ref={reel} poster="/home/reel-poster.webp?v=9" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
-            <button className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
+          {/* the reel, the name and the role: one picture that pulls back as you scroll */}
+          <div className="sh-comp" ref={comp}>
+            <Name />
+            <div className="sh-film" ref={film}>
+              <video ref={reel} poster="/home/reel-poster.webp?v=9" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
+            </div>
           </div>
+          <button ref={unmute} className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
           <div className="sh-meta-row" aria-hidden="true">
             <span className="m-l">28.61° N / 77.21° E</span>
             <span className="m-c"><Clock /></span>
@@ -206,29 +292,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
       </section>
 
       <main className="sh-body">
-        <section className="sh-sec sh-intro">
-          <h2 className="sh-big sh-rv">I turn napkin sketches into products people love using.</h2>
-          <div className="sh-intro-side sh-rv">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/about/portrait.webp" alt="Dhairya Narang" loading="lazy" />
-            <div>
-              <p>I’m Dhairya, a product designer in Delhi. I taught myself design after a marketing degree, then shipped 8+ products for clients across fitness, HR, SaaS and law. Today I design AI workflows at AlphaLaw.</p>
-              <p>Outside work I build my own tools with Claude Code, from the first sketch to the version people use every day.</p>
-              <a className="sh-link" href="/about" onClick={e => open(e, '/about')}>More about me <Arrow /></a>
-            </div>
-          </div>
-        </section>
-
-        <section className="sh-sec sh-journey">
-          <Head title="Where I’ve worked" line="From a marketing degree to designing and building products." />
-          <ol>
-            {JOURNEY.map((j, i) => (
-              <li key={j.where} className="sh-rv" style={{ ['--d' as string]: `${i * 70}ms` }}>
-                <span className="when">{j.when}</span><b>{j.where}</b><span className="line">{j.line}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <About v={aboutV} onOpen={open} />
 
         <section className="sh-sec sh-beliefs">
           <Head title="What I hold to" line="Four ideas behind every screen I design, and everything I build." />

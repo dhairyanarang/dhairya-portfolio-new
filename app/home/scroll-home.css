@@ -18,16 +18,27 @@ body:has(.sh-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .sh-hero { position: relative; height: 270vh; }
 .sh-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
 .sh-board .sh-stage { top: var(--inset); height: calc(100vh - var(--inset) * 2); margin: 0 var(--inset); border-radius: 32px; }
-.sh-name { grid-area: 1 / 1; z-index: 2; text-align: center; font: 500 clamp(44px, 10.2vw, 190px)/.86 var(--font-body); letter-spacing: -0.035em; text-transform: uppercase; color: #111; pointer-events: none; opacity: 0; will-change: filter, opacity, transform; transform-origin: 50% 50%; }
+/* the reel, the name and the role are one picture (.sh-comp) that the script scales and
+   moves; it stays hidden until the script has placed it, so nothing jumps on load */
+.sh-comp { position: absolute; inset: 0; display: grid; place-items: center; transform-origin: 0 0; visibility: hidden; }
+.sh-ready .sh-comp { visibility: visible; }
+.sh-name { position: relative; z-index: 2; text-align: center; font: 500 clamp(44px, 10.2vw, 190px)/.86 var(--font-body); letter-spacing: -0.035em; text-transform: uppercase; color: #111; pointer-events: none; }
+.sh-w { display: inline-block; filter: var(--blur, none); }
 .sh-row { display: flex; align-items: baseline; justify-content: center; gap: .12em; white-space: nowrap; }
-.sh-row.sub { margin-top: .02em; }
+.sh-row.sub { margin-top: .02em; gap: .26em; }
 /* the reel's resting place: its bottom edge on the name's baseline, like Shah Studios */
 .sh-slot { display: inline-block; height: 1.36em; aspect-ratio: 16 / 9; flex: none; align-self: baseline; }
-.sh-film { position: absolute; z-index: 3; border-radius: 4px; overflow: hidden; background: #111; transform-origin: 50% 50%; will-change: transform; }
+/* square-ish corners, as on Shah Studios (they use 3px) */
+.sh-film { position: absolute; z-index: 3; border-radius: 4px; overflow: hidden; background: #111; }
 .sh-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* sits on the reel and shrinks with it, like Shah Studios' button */
-.sh-unmute { position: absolute; left: 1.4%; bottom: 2.4%; height: 7%; min-height: 0; padding: 0 3.2%; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #111; font: 600 clamp(4px, 1.6cqw, 18px)/1 var(--font-body); letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 6px 16px -8px rgba(0,0,0,.5); }
-.sh-film { container-type: inline-size; }
+/* outside the scaled picture, so the text is always sharp; the script keeps it on the
+   reel's lower left corner. Its bottom left corner is the point it is placed and scaled from. */
+.sh-unmute { position: absolute; z-index: 5; left: 0; top: 0; margin-top: -40px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #111;
+  font: 600 13px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; text-box: trim-both cap alphabetic;
+  transform-origin: 0 100%; box-shadow: 0 6px 18px -8px rgba(0,0,0,.45); visibility: hidden; transition: background .2s; }
+.sh-ready .sh-unmute { visibility: visible; }
+.sh-unmute:hover { background: #F1F1F1; }
 /* small caps details under the reel, like a film slate */
 .sh-meta-row { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); top: 70%; opacity: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; row-gap: 14px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; font-variant-numeric: tabular-nums; pointer-events: none; }
 .sh-board .sh-meta-row { left: calc(var(--pad) * .6); right: calc(var(--pad) * .6); }
@@ -57,21 +68,33 @@ a:hover > .sh-arw { transform: translateX(4px); }
 .sh-head { display: grid; grid-template-columns: 1fr minmax(240px, 369px); gap: 40px; align-items: start; padding-bottom: 21px; margin-bottom: 40px; border-bottom: 2px solid #121212; }
 .sh-head h2 { margin: 0; font: 500 clamp(44px, 4vw, 60px)/1.1 var(--font-display); letter-spacing: -0.05em; color: #121212; }
 .sh-head p { margin: 5px 0 0; font: 400 20px/1.4 var(--font-body); color: #121212; text-align: right; }
-.sh-journey .sh-head { margin-bottom: 0; }
 
 .sh-rv { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.22,1,.36,1) var(--d, 0ms), transform .9s cubic-bezier(.22,1,.36,1) var(--d, 0ms); }
 .sh-rv.in { opacity: 1; transform: none; }
 
-.sh-intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: end; }
-.sh-intro-side { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 22px; align-items: start; }
-.sh-intro-side img { width: 132px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; rotate: -3deg; box-shadow: 0 18px 30px -18px rgba(0,0,0,.5); }
-.sh-intro-side p { margin: 0 0 14px; font: 400 17px/1.55 var(--font-body); color: #3D3D3D; }
-
-.sh-journey ol { list-style: none; margin: 0; padding: 0; }
-.sh-journey li { display: grid; grid-template-columns: 180px 200px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid #DCDCDC; }
-.sh-journey .when { font: 500 14.5px/1.3 var(--font-body); color: #777; }
-.sh-journey b { font: 500 clamp(22px, 2vw, 30px)/1.1 var(--font-display); letter-spacing: -0.03em; }
-.sh-journey .line { font: 400 17px/1.5 var(--font-body); color: #3D3D3D; }
+/* About (three trial layouts, /?about=a|b|c): upright, square photo with the reel's small corners */
+.sh-about figure { margin: 0; }
+.sh-about img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: #1C3467; }
+.sh-about figcaption { display: flex; justify-content: space-between; margin-top: 12px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; }
+.sh-about p { margin: 0 0 14px; font: 400 17px/1.55 var(--font-body); color: #3D3D3D; }
+/* a: the line on the left, the photo and the words in a column on the right, tops aligned */
+.ab-a { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 120px); align-items: start; }
+.ab-a .sh-big { max-width: 13ch; }
+.ab-a figure { margin-bottom: 28px; }
+/* b: like a page of Shah Studios' Info: a label, the line, a rule, then four equal columns */
+.ab-top, .ab-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+.ab-top { align-items: start; padding-bottom: 40px; border-bottom: 2px solid #121212; }
+.ab-label { padding-top: 14px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; }
+.ab-top .sh-big { grid-column: 2 / -1; max-width: 17ch; }
+.ab-cols { padding-top: 40px; align-items: start; }
+.ab-cols p { margin: 0; }
+.ab-end { align-self: end; justify-self: end; }
+/* c: everything on the centre line */
+.ab-c { text-align: center; }
+.ab-c figure { width: 180px; margin: 0 auto 40px; }
+.ab-c .sh-big { margin: 0 auto; max-width: 16ch; }
+.ab-copy { max-width: 640px; margin: 32px auto 0; }
+.ab-copy p { margin-bottom: 22px; }
 
 .sh-bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .sh-belief { background: #fff; border-radius: 22px; padding: clamp(24px, 3vw, 40px); box-shadow: 0 0 0 1px rgba(0,0,0,.04); }
@@ -120,9 +143,10 @@ a:hover > .sh-arw { transform: translateX(4px); }
   .sh-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px; }
   .sh-head p { text-align: left; font-size: 17px; }
   .sh-pinfo p { font-size: 16.5px; }
-  .sh-intro, .sh-projs, .sh-bgrid { grid-template-columns: 1fr; }
-  .sh-journey li { grid-template-columns: 1fr; gap: 6px; }
-  .sh-intro-side { grid-template-columns: 96px minmax(0, 1fr); }
-  .sh-intro-side img { width: 96px; }
+  .sh-projs, .sh-bgrid, .ab-a, .ab-top, .ab-cols { grid-template-columns: 1fr; }
+  .ab-a figure, .ab-cols figure { max-width: 340px; }
+  .ab-top .sh-big { grid-column: auto; margin-top: 12px; }
+  .ab-cols { row-gap: 20px; }
+  .ab-end { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-rv { opacity: 1; transform: none; transition: none; } }

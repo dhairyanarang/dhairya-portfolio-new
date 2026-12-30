@@ -20,7 +20,6 @@ import Clarity from './components/Clarity'
 import { LeafShadows, Ambience } from './components/Atmosphere'
 import Preloader from './components/Preloader'
 import PageSignal from './components/PageSignal'
-import LabBar from './lab/LabBar'
 
 // Microsoft Clarity (session recording). Its id is public (ships in the client
 // script). The <Clarity> component skips localhost/dev, so only real visitors
@@ -82,7 +81,7 @@ export default function RootLayout({
         <Ambience />
         <Preloader />
         <CustomCursor />
-        {LAB ? <LabBar /> : <><Analytics /><Clarity id={CLARITY_ID} /></>}
+        {!LAB && <><Analytics /><Clarity id={CLARITY_ID} /></>}
       </body>
     </html>
   )
