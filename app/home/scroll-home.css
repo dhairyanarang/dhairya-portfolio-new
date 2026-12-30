@@ -58,10 +58,12 @@ body:has(.sh-root) { height: auto; overflow: visible; background: #F4F4F4; }
 
 /* ── body ──
    Same grid and rhythm as About and Work: content 1264px wide (on smaller screens, kept
-   clear of the social rail), and 150px between sections. */
+   clear of the social rail), and one gap (--sec) between every fold. */
 .sh-root { --pad: max(calc(var(--inset) + 72px), calc((100% - 1264px) / 2)); }
-.sh-body { position: relative; z-index: 1; }
-.sh-sec { padding: 150px var(--pad) 0; }
+.sh-body { position: relative; z-index: 1; margin-top: calc(-1 * var(--hero-tail, 0px)); }
+/* one gap between every fold on the home, the reel's included */
+.sh-root { --sec: 180px; }
+.sh-sec { padding: var(--sec) var(--pad) 0; }
 .sh-big { margin: 0; font: 500 clamp(38px, 5.2vw, 84px)/1.02 var(--font-display); letter-spacing: -0.045em; max-width: 15ch; }
 .sh-link { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--font-body); color: #111; text-decoration: none; padding: 10px 0; border-bottom: 1.5px solid #111; }
 .sh-arw { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
@@ -130,7 +132,7 @@ a:hover > .sh-arw { transform: translateX(4px); }
 
 @media (max-width: 900px) {
   .sh-root { --pad: 24px; }
-  .sh-sec { padding-top: 96px; }
+  .sh-root { --sec: 112px; }
   .sh-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px; }
   .sh-head p { text-align: left; font-size: 17px; }
   .sh-pinfo p { font-size: 16.5px; }
@@ -141,3 +143,5 @@ a:hover > .sh-arw { transform: translateX(4px); }
   .ab-end { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-rv { opacity: 1; transform: none; transition: none; } }
+/* the same gap above the footer's notes as between the folds (the footer itself gives 150px) */
+@media (min-width: 901px) { .sh-foot { padding-top: calc(var(--sec) - 150px); } }

@@ -179,6 +179,9 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
       // the small details sit just under the name, like a film slate
       const nb = name.getBoundingClientRect()
       meta.style.top = (nb.bottom - cr.top + (W < 700 ? 22 : 34)) + 'px'
+      // the page below starts right under the slate, not under the board's empty lower part,
+      // so the space to "About" is the same section gap as everywhere else on the page
+      el.style.setProperty('--hero-tail', Math.max(0, H - (meta.offsetTop + meta.offsetHeight)).toFixed(0) + 'px')
       cur = target(); lastBlur = -1
       draw(cur)
       el.classList.add('sh-ready')
