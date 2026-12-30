@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   description: 'Selected work: products I designed, and some I built.',
 }
 
-// WorkContent (old site) is kept in this folder.
 export default function WorkPage() {
   return <WorkList />
 }

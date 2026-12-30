@@ -100,7 +100,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .cq3-email, .cq3.cq3-calling .cq-card { animation: none; } .cq3-modes-pill { transition: none; } }
 
-/* ── morph between "Send a message" and "Book a call" (see setMode in ContactV3) ──
+/* ── morph between "Send a message" and "Book a call" (see setMode in ContactV4) ──
    Names are given only while the switch runs, so page-to-page transitions are untouched. */
 html.cq3-vtx .cq3 .cq-card { view-transition-name: cq3-card; }
 html.cq3-vtx .cq3 .cq-intro { view-transition-name: cq3-intro; }

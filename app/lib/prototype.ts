@@ -3,8 +3,6 @@
 // Site settings. In the artifact these were driven by a "Prototype" panel; on the
 // live site they are fixed. The only thing a visitor can change is sound (the
 // speaker button in the nav), and that choice is remembered in this browser.
-// The older page versions (AboutPage, CasePage, ContactPage) stay in the code but
-// are not routed; switch a version here to bring one back.
 import { useSyncExternalStore } from 'react'
 
 export type DockMode = 'playing' | 'always' | 'off'

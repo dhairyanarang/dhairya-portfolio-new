@@ -10,8 +10,7 @@ export const metadata: Metadata = {
   description: 'Tell me about your project. I reply by email within a day or two.',
 }
 
-// ContactV4: the one-screen message form and the booking calendar. Earlier versions
-// (ContactV3, ContactV2 and ContactPage, the letter) are kept in this folder.
+// ContactV4: the one-screen message form and the booking calendar.
 // On the lab copy V4 never sends; it shows the result as if it had.
 export default function ContactRoute() {
   return <ContactV4 />
