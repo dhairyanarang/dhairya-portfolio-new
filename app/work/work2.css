@@ -413,11 +413,12 @@ body:has(.wk-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .dk-glare { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 38%, rgba(255,255,255,0) 52%); mix-blend-mode: screen; pointer-events: none; }
 
 /* ══ Work list, Figma pass: static heading, stacking cards ══ */
-.wl-root { --pad: max(calc(var(--inset) + 40px), calc((100% - 1264px) / 2)); }
+.wl-root { --pad: max(calc(var(--inset) + 72px), calc((100% - 1264px) / 2)); }
 .wl-head { padding: 84px var(--pad) 0; }
 .wl-head .wk-k { display: block; font: 400 22px/22px var(--font-display); letter-spacing: .01em; color: #9A9A9A; }
 .wl-head h1 { margin: 12px 0 0; font: 500 clamp(44px, 4vw, 60px)/1.1 var(--font-display); letter-spacing: -0.05em; color: #121212; }
-.wl-stack { position: relative; z-index: 10; padding: 26px 0 40px; }
+.wl-stack { position: relative; z-index: 10; padding: 26px 0 0; }
+.wl-card:last-child { padding-bottom: 0; }   /* the footer keeps the site's standard 150px above its notes */
 .wl-card { position: sticky; top: calc(var(--inset) + 52px + var(--i) * 14px); padding: 24px 0 40px; }
 .wl-card + .wl-card { margin-top: 18vh; }
 .wl-in { position: relative; display: grid; grid-template-columns: minmax(0, 730fr) minmax(0, 500fr); gap: 34px; align-items: start;

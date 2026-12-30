@@ -56,21 +56,34 @@ function Name() {
   )
 }
 
+// The home shows two projects; the rest are on the Work page.
+const HOME_WORK = ['dmat-prep', 'era-fit']
+
 function WorkRow({ p, i, onOpen }: { p: (typeof PROJECTS)[number]; i: number; onOpen: (e: MouseEvent, href: string) => void }) {
   const href = `/work/${p.slug}`
   return (
-    <a className="sh-proj sh-rv" href={href} onClick={e => onOpen(e, href)} style={{ ['--d' as string]: `${i * 60}ms` }}>
-      {/* the same picture the Work page uses for this project */}
+    <a className="sh-proj sh-rv" href={href} onClick={e => onOpen(e, href)} style={{ ['--d' as string]: `${i * 60}ms` }} aria-label={`${p.name}: view case study`}>
+      {/* the same picture the Work page uses, with the same "View case study" pill on hover */}
       <div className="sh-media">
-        <WorkPreview slug={p.slug} />
+        <WorkPreview slug={p.slug} first={i === 0} />
+        <span className="wk-open" aria-hidden="true">View case study <i>→</i></span>
       </div>
       <div className="sh-pinfo">
         <span className="sh-meta">{p.kind} · {p.platform} · {p.year}</span>
         <h3>{p.name}</h3>
         <p>{p.oneLiner}</p>
-        <span className="sh-more">View case study <Arrow /></span>
       </div>
     </a>
+  )
+}
+
+// A section heading in the same style as the About page: a large title, a short line, a rule.
+function Head({ title, line }: { title: string; line: string }) {
+  return (
+    <div className="sh-head sh-rv">
+      <h2>{title}</h2>
+      <p>{line}</p>
+    </div>
   )
 }
 
@@ -207,7 +220,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         </section>
 
         <section className="sh-sec sh-journey">
-          <span className="sh-k sh-rv">Where I’ve worked</span>
+          <Head title="Where I’ve worked" line="From a marketing degree to designing and building products." />
           <ol>
             {JOURNEY.map((j, i) => (
               <li key={j.where} className="sh-rv" style={{ ['--d' as string]: `${i * 70}ms` }}>
@@ -218,7 +231,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         </section>
 
         <section className="sh-sec sh-beliefs">
-          <span className="sh-k sh-rv">What I hold to</span>
+          <Head title="What I hold to" line="Four ideas behind every screen I design, and everything I build." />
           <div className="sh-bgrid">
             {BELIEFS.map((b, i) => (
               <div key={b.t} className="sh-belief sh-rv" style={{ ['--d' as string]: `${i * 80}ms` }}>
@@ -229,12 +242,13 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
         </section>
 
         <section className="sh-sec sh-work">
-          <div className="sh-headrow sh-rv">
-            <span className="sh-k">Selected work</span>
-            <a className="sh-link" href="/work" onClick={e => open(e, '/work')}>All work <Arrow /></a>
-          </div>
+          <Head title="Selected work" line="Products I designed, and some I built." />
           <div className="sh-projs">
-            {PROJECTS.map((p, i) => <WorkRow key={p.slug} p={p} i={i} onOpen={open} />)}
+            {HOME_WORK.map(slug => PROJECTS.find(p => p.slug === slug)!).map((p, i) => <WorkRow key={p.slug} p={p} i={i} onOpen={open} />)}
+          </div>
+          <div className="sh-all sh-rv">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- navigates with the site's page transition (go) */}
+            <a className="sh-pill" href="/work" onClick={e => open(e, '/work')}>View all projects <span className="sh-pill-arw" aria-hidden="true"><Arrow /></span></a>
           </div>
         </section>
 
@@ -242,7 +256,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
           <h2>Have an idea?<br />Let’s make it <em>real.</em></h2>
           <p>Tell me what you’re making. I reply by email within a day or two.</p>
           <div className="sh-btns">
-            <a className="sh-btn pri" href="/contact#book" onClick={e => open(e, '/contact#book')}>Book a call <Arrow /></a>
+            <a className="sh-pill" href="/contact#book" onClick={e => open(e, '/contact#book')}>Book a call <span className="sh-pill-arw" aria-hidden="true"><Arrow /></span></a>
             <a className="sh-btn" href="/contact" onClick={e => open(e, '/contact')}>Send a message</a>
           </div>
         </section>

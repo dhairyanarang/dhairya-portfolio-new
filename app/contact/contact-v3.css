@@ -80,7 +80,7 @@
 .cq3-cal-soon p { margin: 0 0 22px; max-width: 460px; font: 400 16px/1.55 var(--font-body); color: #3A3A3A; }
 
 /* the page ends with the card, so give it room before the footer */
-.cq3 .cq-hero { padding-bottom: 40px; }
+.cq3 .cq-hero { padding-bottom: 0; }   /* the footer keeps the site's standard 150px above its notes */
 
 @media (max-width: 1100px) {
   .cq3 .cq-hero { grid-template-columns: 1fr; gap: 64px; }

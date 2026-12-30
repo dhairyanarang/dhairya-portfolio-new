@@ -1,5 +1,5 @@
 /* Case study, iteration 2 (scoped .cv-). Inside the shared grey frame. */
-.cv-root { --pad: max(calc(var(--inset) + 40px), calc((100% - 1264px) / 2)); --ink: #121212; --muted: #6B6B6B; --line: #DCDCDC;
+.cv-root { --pad: max(calc(var(--inset) + 72px), calc((100% - 1264px) / 2)); --ink: #121212; --muted: #6B6B6B; --line: #DCDCDC;
   background: #F4F4F4; color: var(--ink); font-family: var(--font-body); overflow-x: clip; }
 .cv-root button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 .cv-mono { font: 400 13px/1.45 'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); letter-spacing: -0.01em; }

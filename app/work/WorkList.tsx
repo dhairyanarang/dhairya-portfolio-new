@@ -58,7 +58,7 @@ export default function WorkList() {
       <SiteNav active="work" />
 
       <header className="wl-head">
-        <span className="wk-k">//Work</span>
+        <span className="wk-k">{'//Work'}</span>
         <h1>Selected Work</h1>
       </header>
 

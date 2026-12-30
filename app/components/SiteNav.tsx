@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { go } from '@/app/lib/go'
 import { SoundButton } from './Atmosphere'
+import { IS_LAB } from '@/app/lib/lab'
 
 type Page = 'home' | 'work' | 'about' | 'contact'
 
@@ -11,7 +12,8 @@ type Page = 'home' | 'work' | 'about' | 'contact'
 export default function SiteNav({ active, onHome, onContact }: { active: Page; onHome?: () => void; onContact?: () => void }) {
   const router = useRouter()
   const items: { id: Page; label: string; go: () => void }[] = [
-    { id: 'home', label: 'Home Canvas', go: onHome ?? (() => go(router, '/')) },
+    { id: 'home', label: IS_LAB ? 'Home' : 'Home Canvas',   // the lab's home is no longer the canvas
+      go: onHome ?? (() => go(router, '/')) },
     { id: 'work', label: 'Work', go: () => go(router, '/work') },
     { id: 'about', label: 'About', go: () => go(router, '/about') },
     { id: 'contact', label: 'Contact', go: onContact ?? (() => go(router, '/contact')) },

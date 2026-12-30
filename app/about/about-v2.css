@@ -1,6 +1,6 @@
 /* About, from the Figma pass (Dec 2026). Scoped .av-, inside the shared grey frame.
    Measurements follow the 1512px frame: content is 1264px wide, 100px in from the board. */
-.av-root { --pad: max(calc(var(--inset) + 40px), calc((100% - 1264px) / 2)); --W: calc(100vw - 2 * var(--pad)); --ink: #121212;
+.av-root { --pad: max(calc(var(--inset) + 72px), calc((100% - 1264px) / 2)); --W: calc(100vw - 2 * var(--pad)); --ink: #121212;
   background: #F4F4F4; color: var(--ink); font-family: var(--font-body); padding-bottom: 0; overflow-x: clip; }
 .av-mono { font: 400 14px/1.4 'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
 
@@ -51,8 +51,8 @@
 
 /* journey ledger */
 .av-ledger { list-style: none; margin: 0; padding: 0; }
-.av-ledger li { display: grid; grid-template-columns: 238px minmax(0, 1fr) auto; align-items: center; min-height: 98px; border-bottom: 1px solid #D6D6D6; }
-.av-ledger b { font: 700 28px/1.4 var(--font-body); letter-spacing: -0.07em; }
+.av-ledger li { display: grid; grid-template-columns: 238px max-content minmax(0, 1fr); column-gap: 40px; align-items: center; min-height: 98px; border-bottom: 1px solid #D6D6D6; }
+.av-ledger b { font: 700 28px/1.4 var(--font-body); letter-spacing: -0.07em; white-space: nowrap; }
 .av-ledger p { margin: 0; font: 500 20px/1.4 var(--font-body); text-align: right; }
 
 /* pitch */
