@@ -1,11 +1,10 @@
 'use client'
 
-// Contact, iteration 4 (lab). Iteration 3 (ContactV3, kept and still live) with
-// one question per screen where a single tap answers it: project type, budget and
-// timeline move on as soon as you pick. Only the multi-select and the typing step
-// keep a button, and it shows once something is filled. Back is always there, and
-// Edit from the review returns to the review. The calendar shows a skeleton of
-// itself while it loads. /contact#book opens straight on "Book a call".
+// Contact, iteration 4 (lab). "Send a message" is one short form on one screen, with
+// no steps: what you need (tap any), name and email, an optional message and an optional
+// budget. The Send button never moves; anything missing is pointed out next to it and
+// on the field itself. "Book a call" shows the calendar, with a skeleton while it loads.
+// /contact#book opens straight on "Book a call".
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
@@ -25,19 +24,10 @@ const SERVICES = [
   { id: 'system', t: 'Design system', d: 'Components and rules that keep a growing product consistent.' },
   { id: 'ai', t: 'AI features', d: 'AI workflows and features people understand and trust.' },
 ]
-const TYPES = [
-  { t: 'A new product', d: 'From an idea or a rough sketch' },
-  { t: 'An existing product', d: 'Already live, needs to get better' },
-  { t: 'One feature or flow', d: 'A focused piece of a bigger product' },
-  { t: 'Not sure yet', d: 'I’ll suggest a scope' },
-]
 const BUDGET = ['Under $2k', '$2k to $5k', '$5k to $10k', 'Over $10k']
-const WHEN = ['As soon as possible', 'In 1 to 3 months', 'Just planning ahead']
-const STEPS = ['Services', 'Project', 'Budget', 'Timeline', 'About you', 'Review']
-const LAST = STEPS.length - 1
 
-type Form = { services: string[]; type: string; budget: string; when: string; name: string; email: string; link: string; note: string }
-const EMPTY: Form = { services: [], type: '', budget: '', when: '', name: '', email: '', link: '', note: '' }
+type Form = { services: string[]; budget: string; name: string; email: string; note: string }
+const EMPTY: Form = { services: [], budget: '', name: '', email: '', note: '' }
 const okEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 
 function Arrow() {
@@ -47,30 +37,16 @@ function Check() {
   return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
 }
 
-function Choice({ on, onClick, t, d }: { on: boolean; onClick: () => void; t: string; d?: string }) {
-  return (
-    <button type="button" className={`cq4-choice${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}>
-      <i className="cq4-radio" aria-hidden="true" />
-      <span><b>{t}</b>{d && <small>{d}</small>}</span>
-      <svg className="cq4-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
-    </button>
-  )
-}
-
 function Pill({ on, children, onClick }: { on: boolean; children: ReactNode; onClick: () => void }) {
   return <button type="button" className={`cq-pill${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}><i>{on && <Check />}</i>{children}</button>
 }
 
 export default function ContactV4() {
   const [f, setF] = useState<Form>(EMPTY)
-  const [step, setStep] = useState(0)
   const [tried, setTried] = useState(false)
-  const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<'form' | 'sending' | 'sent' | 'failed'>('form')
   const [copied, setCopied] = useState(false)
   const [mode, setModeState] = useState<'message' | 'call'>('message')
-  const [back, setBack] = useState(false)        // came here from the review's Edit
-  const [pending, setPending] = useState(false)  // a one-tap answer is about to move on
   // /contact#book opens on the calendar
   useEffect(() => {
     const check = () => { if (location.hash === '#book') setModeState('call') }
@@ -91,34 +67,12 @@ export default function ContactV4() {
     t.finished.finally(() => html.classList.remove('cq3-vtx', 'cq3-to-call', 'cq3-to-msg'))
   }
   const root = useRef<HTMLDivElement>(null)
-  const body = useRef<HTMLDivElement>(null)
   const hp = useRef<HTMLInputElement>(null) // spam trap: hidden from people, bots fill it
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF(s => ({ ...s, [k]: v }))
   const toggle = (id: string) => set('services', f.services.includes(id) ? f.services.filter(x => x !== id) : [...f.services, id])
 
-  // what each step needs before Continue
-  const need = [
-    f.services.length ? '' : 'Pick at least one.',
-    f.type ? '' : 'Pick one.',
-    f.budget ? '' : 'Pick one.',
-    f.when ? '' : 'Pick one.',
-    !f.name.trim() ? 'Add your name.' : !okEmail(f.email) ? 'Add an email I can reply to.' : '',
-    '',
-  ]
-  const go = (n: number) => { setStep(n); setTried(false); setOpen(false); setPending(false); body.current?.focus({ preventScroll: true }) }
-  const forward = () => { if (back) { setBack(false); go(LAST) } else go(step + 1) }
-  const next = () => { if (need[step]) { setTried(true); return } if (step < LAST) forward(); else send() }
-  const edit = (n: number) => { setBack(true); go(n) }
-  // one tap answers it: show the choice for a beat, then move on
-  const timer = useRef(0)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  const choose = (k: 'type' | 'budget' | 'when', v: string) => {
-    set(k, v); setPending(true)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(forward, 320)
-  }
-  // the button shows only where a tap can't answer the step, and once there's something to send on
-  const showNext = step === 0 ? f.services.length > 0 : step === 4 || step === LAST || !!need[step] === false
+  const missing = !f.name.trim() ? 'Add your name.' : !okEmail(f.email) ? 'Add an email I can reply to.' : ''
+  const submit = () => { if (missing) { setTried(true); return } send() }
   const send = async () => {
     setPhase('sending')
     // the lab copy never sends: it shows the result as if it had
@@ -141,17 +95,7 @@ export default function ContactV4() {
 
 
   const copy = () => { navigator.clipboard?.writeText(EMAIL).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1600) }
-  const svcNames = SERVICES.filter(s => f.services.includes(s.id)).map(s => s.t).join(', ')
   const first = f.name.trim().split(/\s+/)[0]
-
-  const review: [string, ReactNode, number][] = [
-    ['Services', svcNames || '—', 0],
-    ['Project', f.type || '—', 1],
-    ['Budget', f.budget || '—', 2],
-    ['Timeline', f.when || '—', 3],
-    ['From', <>{f.name}<br />{f.email}{f.link && <><br />{f.link}</>}</>, 4],
-    ['Message', f.note || '—', 4],
-  ]
 
   return (
     <div className={`wk-root cq-root cq3${mode === 'call' ? ' cq3-calling' : ''}`} ref={root}>
@@ -181,93 +125,46 @@ export default function ContactV4() {
               <h2>Thanks{first ? `, ${first}` : ''}. It’s on its way.</h2>
               <p>I’ll reply to {f.email || 'your email'} within a day or two. If it’s urgent, write to {EMAIL}.</p>
               {IS_LAB && <p className="cq4-lab">Lab copy: nothing was actually sent.</p>}
-              <button className="cq-ghost" onClick={() => { setF(EMPTY); setStep(0); setBack(false); setPhase('form') }}>Send another</button>
+              <button className="cq-ghost" onClick={() => { setF(EMPTY); setTried(false); setPhase('form') }}>Send another</button>
             </div>
-          ) : (<>
-            <div className="cq3-progress" aria-label={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}>
-              <span>Step {step + 1} of {STEPS.length}</span>
-              <div className="cq3-segs" aria-hidden="true">{STEPS.map((x, i) => <i key={x} className={i <= step ? 'on' : ''} />)}</div>
-            </div>
+          ) : (
+            <form className="cq4-form" noValidate onSubmit={e => { e.preventDefault(); submit() }}>
+              <div className="cq-body">
+                <h2>Tell me about your project</h2>
+                <p className="cq-sub">Name and email are all I need. The rest helps me reply with something useful.</p>
 
-            <div className="cq-body" ref={body} tabIndex={-1} key={step}>
-              {step === 0 && <>
-                <h2>What do you need?</h2>
-                <p className="cq-sub">Choose as many as apply.</p>
-                <div className="cq-opts">
-                  {SERVICES.map(s => (
-                    <button type="button" key={s.id} className={`cq-opt${f.services.includes(s.id) ? ' on' : ''}`} aria-pressed={f.services.includes(s.id)} onClick={() => toggle(s.id)}>
-                      <i className="cq-box">{f.services.includes(s.id) && <Check />}</i>
-                      <b>{s.t}</b><span>{s.d}</span>
-                    </button>
-                  ))}
+                <span className="cq-lab">What do you need? <em>tap any</em></span>
+                <div className="cq-pills">
+                  {SERVICES.map(s => <Pill key={s.id} on={f.services.includes(s.id)} onClick={() => toggle(s.id)}>{s.t}</Pill>)}
                 </div>
-              </>}
 
-              {step === 1 && <>
-                <h2>What are we making?</h2>
-                <p className="cq-sub">A rough idea is fine. Everything gets a clear plan after the first call.</p>
-                <div className="cq4-list">
-                  {TYPES.map(t => <Choice key={t.t} on={f.type === t.t} onClick={() => choose('type', t.t)} t={t.t} d={t.d} />)}
-                </div>
-              </>}
-
-              {step === 2 && <>
-                <h2>What’s the budget?</h2>
-                <p className="cq-sub">A range is enough. It helps me suggest the right scope.</p>
-                <div className="cq4-list two">
-                  {BUDGET.map(b => <Choice key={b} on={f.budget === b} onClick={() => choose('budget', b)} t={b} />)}
-                </div>
-              </>}
-
-              {step === 3 && <>
-                <h2>When would you like to start?</h2>
-                <p className="cq-sub">No wrong answer. Planning ahead is welcome too.</p>
-                <div className="cq4-list">
-                  {WHEN.map(w => <Choice key={w} on={f.when === w} onClick={() => choose('when', w)} t={w} />)}
-                </div>
-              </>}
-
-              {step === 4 && <>
-                <h2>About you</h2>
-                <p className="cq-sub">So I know who to reply to. Fields marked optional can be left blank.</p>
-                <div className="cq-grid">
+                <div className="cq-grid cq4-grid">
                   <label className="cq-field"><span className="cq-lab">Name</span>
                     <input value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" aria-invalid={tried && !f.name.trim()} className={tried && !f.name.trim() ? 'bad' : ''} /></label>
                   <label className="cq-field"><span className="cq-lab">Email</span>
-                    <input type="email" value={f.email} onChange={e => set('email', e.target.value)} autoComplete="email" aria-invalid={tried && !okEmail(f.email)} className={tried && !!f.name.trim() && !okEmail(f.email) ? 'bad' : ''} /></label>
-                  <label className="cq-field wide"><span className="cq-lab">Company or a link <em>optional</em></span>
-                    <input value={f.link} onChange={e => set('link', e.target.value)} placeholder="yourcompany.com" /></label>
-                  <label className="cq-field wide"><span className="cq-lab">What’s prompting the project? <em>optional</em></span>
-                    <textarea rows={4} value={f.note} onChange={e => set('note', e.target.value)} placeholder="What’s not working today, and what would a good result look like?" /></label>
+                    <input type="email" value={f.email} onChange={e => set('email', e.target.value)} autoComplete="email" aria-invalid={tried && !okEmail(f.email)} className={tried && !okEmail(f.email) ? 'bad' : ''} /></label>
+                  <label className="cq-field wide"><span className="cq-lab">Message <em>optional</em></span>
+                    <textarea rows={4} value={f.note} onChange={e => set('note', e.target.value)} placeholder="What are you making, who is it for, and what would a good result look like? A link helps too." /></label>
                 </div>
-              </>}
 
-              {step === LAST && <>
-                <h2>Check and send</h2>
-                <p className="cq-sub">Here is what I’ll receive. Change anything before you send it.</p>
-                <dl className="cq-review">
-                  {review.map(([k, v, s]) => (
-                    <div key={k}><dt className="cq3-k">{k}</dt><dd>{v}</dd><button type="button" onClick={() => edit(s)}>Edit</button></div>
-                  ))}
-                </dl>
-                <p className="cq-small">I use these details only to reply to you.</p>
-                {phase === 'failed' && <p className="cq-err" role="alert">That didn’t send. Try again, or email me at {EMAIL}.</p>}
-              </>}
-            </div>
-
-            <input ref={hp} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
-            <div className="cq-foot">
-              {step > 0 ? <button type="button" className="cq-back" onClick={() => { setBack(false); go(back ? LAST : step - 1) }}><span><Arrow /></span>{back ? 'Back to review' : 'Back'}</button> : <span />}
-              <div className="cq-foot-r">
-                {tried && need[step] ? <span className="cq-need" role="alert">{need[step]}</span> : <span />}
-                {showNext && !pending && (
-                  <button type="button" className={`cq-next cq4-in${step === LAST ? ' send' : ''}`} key={step} onClick={next} disabled={phase === 'sending'}>
-                    {phase === 'sending' ? <>Sending<i className="cq-spin" /></> : <>{step === LAST ? 'Send enquiry' : back ? 'Save' : step >= 1 && step <= 3 ? 'Next' : 'Continue'}<span><Arrow /></span></>}
-                  </button>
-                )}
+                <span className="cq-lab">Budget <em>optional</em></span>
+                <div className="cq-pills">
+                  {BUDGET.map(b => <Pill key={b} on={f.budget === b} onClick={() => set('budget', f.budget === b ? '' : b)}>{b}</Pill>)}
+                </div>
               </div>
-            </div>
-          </>)}
+
+              <input ref={hp} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
+              {/* the button never moves; the note beside it changes in place */}
+              <div className="cq-foot cq4-foot">
+                <p className={`cq4-note${(tried && missing) || phase === 'failed' ? ' bad' : ''}`} role={(tried && missing) || phase === 'failed' ? 'alert' : undefined}>
+                  {phase === 'failed' ? `That didn’t send. Try again, or email ${EMAIL}.` : tried && missing ? missing : 'I use these details only to reply to you.'}
+                </p>
+                <button type="submit" className="cq-next send" disabled={phase === 'sending'}>
+                  {phase === 'sending' ? <>Sending<i className="cq-spin" /></> : <>Send message<span><Arrow /></span></>}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </section>
 
