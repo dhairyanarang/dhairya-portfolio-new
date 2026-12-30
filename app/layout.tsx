@@ -33,6 +33,7 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
 })
 
+const LAB = process.env.NEXT_PUBLIC_SITE_MODE === 'lab'
 const TITLE = 'Dhairya Narang, Product Designer'
 const DESCRIPTION = 'Product designer in Delhi. I design digital products and build working versions of them with AI.'
 
@@ -55,6 +56,8 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
+  // the lab copy (its own link, for trying changes) stays out of search
+  ...(LAB ? { robots: { index: false, follow: false } } : {}),
 }
 
 // The "Hello" intro plays once per browser session. This runs before first paint
@@ -78,8 +81,7 @@ export default function RootLayout({
         <Ambience />
         <Preloader />
         <CustomCursor />
-        <Analytics />
-        <Clarity id={CLARITY_ID} />
+        {!LAB && <><Analytics /><Clarity id={CLARITY_ID} /></>}
       </body>
     </html>
   )

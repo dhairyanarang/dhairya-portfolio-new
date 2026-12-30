@@ -11,7 +11,8 @@ type Page = 'home' | 'work' | 'about' | 'contact'
 export default function SiteNav({ active, onHome, onContact }: { active: Page; onHome?: () => void; onContact?: () => void }) {
   const router = useRouter()
   const items: { id: Page; label: string; go: () => void }[] = [
-    { id: 'home', label: 'Home Canvas', go: onHome ?? (() => go(router, '/')) },
+    { id: 'home', label: 'Home',
+      go: onHome ?? (() => go(router, '/')) },
     { id: 'work', label: 'Work', go: () => go(router, '/work') },
     { id: 'about', label: 'About', go: () => go(router, '/about') },
     { id: 'contact', label: 'Contact', go: onContact ?? (() => go(router, '/contact')) },

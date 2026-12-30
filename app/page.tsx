@@ -1,8 +1,8 @@
-import HomeCanvas from './components/HomeCanvas'
+import HomeSwitch from './HomeSwitch'
 import './components/home-canvas.css'
 
-// The old infinite-canvas home (PortfolioCanvas) stays in the code and on the
-// legacy-v1 branch; the redesigned board is the home page now.
+// The home is the scroll home (see HomeSwitch). The old canvas homes (PortfolioCanvas,
+// HomeCanvas) stay in the code and on the legacy-v1 branch.
 export default function Home() {
-  return <HomeCanvas />
+  return <HomeSwitch />
 }

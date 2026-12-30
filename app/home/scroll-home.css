@@ -1,0 +1,147 @@
+/* Scroll home (lab). 'board' scrolls inside the dotted board frame; 'page' is full width. */
+/* the site locks page scroll by default (the canvas home); this page scrolls */
+html:has(.sh-root) { height: auto; overflow-x: hidden; overflow-y: auto; background: #F4F4F4; }
+body:has(.sh-root) { height: auto; overflow: visible; background: #F4F4F4; }
+.sh-root { --inset: 16px; --pad: clamp(24px, 6vw, 96px); position: relative; background: #F4F4F4; color: #111; font-family: var(--font-body); }
+.sh-board { background: #F4F4F4; }
+.sh-page { background: #F2F1EE; }
+.sh-root, .sh-root * { cursor: auto !important; }
+.sh-root :is(a, button) , .sh-root :is(a, button) * { cursor: pointer !important; }
+.sh-page nav.sn-nav { position: fixed; z-index: 54; }
+.sh-page .sn-logo { position: fixed !important; z-index: 54; }
+.sh-root .hc-ask { position: fixed; z-index: 60; }
+.sh-root .hc-ask, .sh-root .sr-rail { transition: opacity .45s ease, translate .5s cubic-bezier(.22,1,.36,1); }
+.sh-cine .hc-ask { opacity: 0; translate: 0 24px; pointer-events: none; }
+.sh-cine .sr-rail { opacity: 0; translate: 24px 0; pointer-events: none; }
+
+/* ── the reel and the name ── */
+.sh-hero { position: relative; height: 270vh; }
+.sh-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
+.sh-board .sh-stage { top: var(--inset); height: calc(100vh - var(--inset) * 2); margin: 0 var(--inset); border-radius: 32px; }
+/* the reel, the name and the role are one picture (.sh-comp) that the script scales and
+   moves; it stays hidden until the script has placed it, so nothing jumps on load */
+.sh-comp { position: absolute; inset: 0; display: grid; place-items: center; transform-origin: 0 0; visibility: hidden; }
+.sh-ready .sh-comp { visibility: visible; }
+.sh-comp.sh-top { align-items: start; }
+.sh-name { position: relative; z-index: 2; text-align: center; font: 500 clamp(44px, 10.2vw, 190px)/.86 var(--font-body); letter-spacing: -0.035em; text-transform: uppercase; color: #111; pointer-events: none; }
+.sh-w { display: inline-block; filter: var(--blur, none); }
+.sh-row { display: flex; align-items: baseline; justify-content: center; gap: .12em; white-space: nowrap; }
+.sh-row.sub { margin-top: .02em; gap: .26em; }
+/* the reel's resting place: its bottom edge on the name's baseline, like Shah Studios */
+.sh-slot { display: inline-block; height: 1.36em; aspect-ratio: 16 / 9; flex: none; align-self: baseline; }
+/* square-ish corners, as on Shah Studios (they use 3px) */
+.sh-film { position: absolute; z-index: 3; border-radius: 4px; overflow: hidden; background: #111; }
+.sh-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* outside the scaled picture, so the text is always sharp; the script keeps it on the
+   reel's lower left corner. Its bottom left corner is the point it is placed and scaled from. */
+.sh-unmute { position: absolute; z-index: 5; left: 0; top: 0; margin-top: -40px; height: 40px; padding: 0 18px; border: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #111;
+  font: 400 20px/1 var(--font-body); letter-spacing: 0; text-transform: uppercase; text-box: trim-both cap alphabetic;
+  transform-origin: 0 100%; visibility: hidden; transition: background .2s; }
+.sh-ready .sh-unmute { visibility: visible; }
+.sh-unmute:hover { background: #F1F1F1; }
+/* small caps details under the reel, like a film slate */
+.sh-meta-row { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); top: 70%; opacity: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; row-gap: 14px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; font-variant-numeric: tabular-nums; pointer-events: none; }
+.sh-board .sh-meta-row { left: calc(var(--pad) * .6); right: calc(var(--pad) * .6); }
+@media (min-width: 901px) { .sh-board .sh-meta-row { right: max(calc(var(--pad) * .6), 84px); } }   /* clear of the social rail */
+.sh-meta-row .m-l { justify-self: start; } .sh-meta-row .m-c { justify-self: center; } .sh-meta-row .m-r { justify-self: end; }
+.sh-meta-row .m-list { grid-column: 3; justify-self: end; text-align: left; }
+@media (max-width: 760px) {
+  /* on a phone it stacks like a poster: name, the reel, surname, role */
+  .sh-name { font-size: 17vw; line-height: .9; }
+  .sh-row:first-child { flex-direction: column; align-items: center; gap: .08em; }
+  .sh-row:first-child .sh-slot { height: auto; width: 84vw; aspect-ratio: 16 / 9; align-self: center; margin: .06em 0; }
+  .sh-row.sub { font-size: .6em; margin-top: .1em; }
+  .sh-meta-row { display: flex; justify-content: space-between; font-size: 10.5px; }
+  .sh-meta-row .m-r, .sh-meta-row .m-list { display: none; }
+}
+
+/* ── body ──
+   Same grid and rhythm as About and Work: content 1264px wide (on smaller screens, kept
+   clear of the social rail), and one gap (--sec) between every fold. */
+.sh-root { --pad: max(calc(var(--inset) + 72px), calc((100% - 1264px) / 2)); }
+.sh-body { position: relative; z-index: 1; margin-top: calc(-1 * var(--hero-tail, 0px)); }
+/* one gap between every fold on the home, the reel's included */
+.sh-root { --sec: 180px; }
+.sh-sec { padding: var(--sec) var(--pad) 0; }
+.sh-big { margin: 0; font: 500 clamp(38px, 5.2vw, 84px)/1.02 var(--font-display); letter-spacing: -0.045em; max-width: 15ch; }
+.sh-link { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--font-body); color: #111; text-decoration: none; padding: 10px 0; border-bottom: 1.5px solid #111; }
+.sh-arw { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+a:hover > .sh-arw { transform: translateX(4px); }
+/* section heading: the About page's (title, short line on the right, a 2px rule) */
+.sh-head { display: grid; grid-template-columns: 1fr minmax(240px, 369px); gap: 40px; align-items: start; padding-bottom: 21px; margin-bottom: 40px; border-bottom: 2px solid #121212; }
+.sh-head h2 { margin: 0; font: 500 clamp(44px, 4vw, 60px)/1.1 var(--font-display); letter-spacing: -0.05em; color: #121212; }
+.sh-head p { margin: 5px 0 0; font: 400 20px/1.4 var(--font-body); color: #121212; text-align: right; }
+
+.sh-rv { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.22,1,.36,1) var(--d, 0ms), transform .9s cubic-bezier(.22,1,.36,1) var(--d, 0ms); }
+.sh-rv.in { opacity: 1; transform: none; }
+
+/* About: like Shah Studios' Info page. A label, the line, a rule, then four equal columns:
+   the photo (square, upright, the reel's small corners), two paragraphs, the link. */
+.sh-about figure { margin: 0; }
+.sh-about img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: #1C3467; }
+.sh-about figcaption { display: flex; justify-content: space-between; margin-top: 12px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; }
+.sh-about p { margin: 0; font: 400 17px/1.55 var(--font-body); color: #3D3D3D; }
+.ab-top, .ab-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+.ab-top { align-items: start; padding-bottom: 40px; border-bottom: 2px solid #121212; }
+.ab-label { padding-top: 14px; font: 500 12px/1.35 var(--font-body); letter-spacing: .02em; text-transform: uppercase; color: #2A2A2A; }
+.ab-top .sh-big { grid-column: 2 / -1; max-width: 17ch; }
+.ab-cols { padding-top: 40px; align-items: start; }
+.ab-end { align-self: end; justify-self: end; }
+
+.sh-bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.sh-belief { background: #fff; border-radius: 22px; padding: clamp(24px, 3vw, 40px); box-shadow: 0 0 0 1px rgba(0,0,0,.04); }
+.sh-belief h3 { margin: 0 0 12px; font: 500 clamp(26px, 2.6vw, 38px)/1.05 var(--font-display); letter-spacing: -0.035em; }
+.sh-belief p { margin: 0; font: 400 17px/1.5 var(--font-body); color: #555; max-width: 40ch; }
+
+.sh-projs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.sh-proj { display: block; color: inherit; text-decoration: none; }
+/* the picture is the Work page's own (WorkPreview), at the Work card's proportions */
+.sh-media { position: relative; aspect-ratio: 730 / 528; border-radius: 24px; overflow: hidden; background: #E2E2E2;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 24px 48px -28px rgba(0,0,0,.35); transition: box-shadow .3s; }
+.sh-media > video, .sh-media > .wk-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sh-media > .wk-art > * { width: 100%; height: 100%; }
+.sh-proj:hover .sh-media { box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 30px 60px -26px rgba(0,0,0,.45); }
+/* the Work page's hover pill (.wk-open), shown when the card is hovered or focused */
+.sh-media .wk-open { z-index: 3; }
+.sh-proj:hover .wk-open, .sh-proj:focus-visible .wk-open { opacity: 1; transform: none; }
+.sh-proj:hover .wk-open i { transform: translateX(3px); }
+@media (hover: none) { .sh-media .wk-open { opacity: 1; transform: none; height: 36px; font-size: 13px; } }
+.sh-pinfo { padding: 20px 4px 0; }
+.sh-meta { font: 500 14px/1 var(--font-body); color: #8C8C8C; }
+.sh-pinfo h3 { margin: 12px 0 8px; font: 500 clamp(28px, 2.4vw, 36px)/1.05 var(--font-display); letter-spacing: -0.035em; }
+.sh-pinfo p { margin: 0; font: 400 18px/1.5 var(--font-body); color: #2A2A2A; max-width: 46ch; }
+/* "View all projects": the site's purple pill with the white arrow disc */
+.sh-all { display: flex; justify-content: center; margin-top: 56px; }
+.sh-pill { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 6px 0 22px; border-radius: 999px; background: #8549FB; color: #fff;
+  font: 500 18px/1 var(--font-body); letter-spacing: -0.02em; text-decoration: none; transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .2s, box-shadow .3s; }
+.sh-pill:hover { transform: translateY(-2px); background: #7536F0; box-shadow: 0 12px 24px -12px rgba(133,73,251,.8); }
+.sh-pill-arw { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #8549FB; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.sh-pill:hover .sh-pill-arw { transform: rotate(-45deg); }
+.sh-pill .sh-arw { width: 18px; height: 18px; transform: none !important; }
+
+
+.sh-cta { text-align: center; padding-bottom: 0; }   /* the footer adds the site's standard space below */
+.sh-cta h2 { margin: 0; font: 500 clamp(44px, 6.4vw, 104px)/1 var(--font-display); letter-spacing: -0.05em; }
+.sh-cta h2 em { font-style: normal; color: #8549FB; }
+.sh-cta p { margin: 20px auto 30px; font: 400 18px/1.5 var(--font-body); color: #555; }
+.sh-btns { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sh-btn { height: 52px; padding: 0 24px; border-radius: 999px; display: inline-flex; align-items: center; gap: 10px; font: 500 18px/1 var(--font-body); letter-spacing: -0.02em; text-decoration: none; color: #111; background: #fff; box-shadow: inset 0 0 0 1px #D8D8D8; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.sh-btn:hover { transform: translateY(-2px); }
+.sh-foot { position: relative; z-index: 1; }
+
+@media (max-width: 900px) {
+  .sh-root { --pad: 24px; }
+  .sh-root { --sec: 112px; }
+  .sh-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px; }
+  .sh-head p { text-align: left; font-size: 17px; }
+  .sh-pinfo p { font-size: 16.5px; }
+  .sh-projs, .sh-bgrid, .ab-top, .ab-cols { grid-template-columns: 1fr; }
+  .ab-cols figure { max-width: 340px; }
+  .ab-top .sh-big { grid-column: auto; margin-top: 12px; }
+  .ab-cols { row-gap: 20px; }
+  .ab-end { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .sh-rv { opacity: 1; transform: none; transition: none; } }
+/* the same gap above the footer's notes as between the folds (the footer itself gives 150px) */
+@media (min-width: 901px) { .sh-foot { padding-top: calc(var(--sec) - 150px); } }

@@ -1,0 +1,42 @@
+/* Contact v4 (lab): the one-screen message form and the calendar skeleton. Builds on contact-v3.css. */
+/* "Send a message": one form, one screen */
+.cq4-form { display: block; }
+.cq4-grid { margin-top: 28px; }
+.cq4-form .cq-pills + .cq4-grid { margin-top: 28px; }
+.cq4-form .cq4-grid .cq-field.wide { margin-bottom: 4px; }
+.cq4-form .cq-body > .cq-lab:first-of-type { margin-top: 0; }
+.cq4-form .cq-pill { cursor: pointer; }
+/* the footer: a note on the left that changes in place, Send fixed on the right */
+.cq4-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.cq4-note { flex: 1; margin: 0; min-height: 20px; font: 400 14px/1.4 var(--font-body); color: var(--muted); transition: color .2s; }
+.cq4-note.bad { color: #C2410C; font-weight: 500; }
+.cq4-foot .cq-next { flex: none; }
+.cq4-in { animation: cq4-pop .35s cubic-bezier(.34,1.56,.64,1); }
+@keyframes cq4-pop { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+.cq4-lab { font-size: 13.5px !important; color: #8549FB !important; }
+@media (max-width: 560px) { .cq4-foot { flex-direction: column-reverse; align-items: stretch; gap: 12px; } .cq4-foot .cq-next { justify-content: space-between; } .cq4-note { text-align: center; } }
+
+/* calendar skeleton: the shapes of Cal.com's month view, with one soft light sweeping across */
+.cq4-skel { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 0; padding: 8px 20px; overflow: hidden; z-index: 1; }
+.cq4-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%); transform: translateX(-100%); animation: sk-sweep 1.6s cubic-bezier(.4,0,.2,1) infinite; will-change: transform; pointer-events: none; }
+@keyframes sk-sweep { to { transform: translateX(100%); } }
+.sk-col { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.sk-who { border-right: 1px solid #EFEFEF; }
+.sk-times { border-left: 1px solid #EFEFEF; }
+.cq4-skel i { display: block; background: #EFEDF3; border-radius: 8px; }
+.sk-av { width: 40px; height: 40px; border-radius: 50% !important; }
+.sk-line { height: 12px; } .sk-line.big { height: 18px; }
+.w40 { width: 40%; } .w50 { width: 50%; } .w60 { width: 60%; } .w70 { width: 70%; } .w90 { width: 90%; }
+.sk-mh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.sk-mh span { display: flex; gap: 8px; }
+.sk-btn { width: 30px; height: 30px; border-radius: 8px; }
+.sk-days, .sk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.sk-dn { height: 10px; width: 60%; justify-self: center; }
+.sk-d { aspect-ratio: 1; border-radius: 10px !important; background: #F6F5F8 !important; }
+.sk-d.av { background: #E9E1FF !important; }
+.sk-d.off { opacity: 0; }
+.sk-slot { height: 40px; border-radius: 10px !important; background: #F6F5F8 !important; box-shadow: inset 0 0 0 1px #ECEAF1; }
+.sk-note { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: 500 13px/1 var(--font-body); color: #8C8C8C; }
+@media (max-width: 900px) { .cq4-skel { grid-template-columns: 1fr; } .sk-who { display: none; } .sk-times { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cq4-skel::after { animation: none; } .cq4-in { animation: none; } }
+.cq4-form .cq4-grid + .cq-lab { margin-top: 10px; }
