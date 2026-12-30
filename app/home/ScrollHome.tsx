@@ -245,7 +245,13 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
   useEffect(() => {
     const v = reel.current; if (!v) return
     const px = innerWidth * Math.min(2, devicePixelRatio || 1)
-    v.src = innerWidth < 900 ? '/home/reel-720.mp4?v=9' : px > 2200 ? '/home/reel-1440.mp4?v=9' : '/home/reel.mp4?v=9'
+    const size = innerWidth < 900 ? '720' : px > 2200 ? '1440' : '1080'
+    // AV1 is about 40% smaller at the same quality. Chrome, Edge, Firefox and newer Apple
+    // devices play it; everything else gets the H.264 file.
+    const level = { '720': '05', '1080': '08', '1440': '12' }[size]
+    const av1 = v.canPlayType(`video/mp4; codecs="av01.0.${level}M.08, mp4a.40.2"`) === 'probably'
+    const base = size === '1080' ? '/home/reel' : `/home/reel-${size}`
+    v.src = `${base}${av1 ? '-av1' : ''}.mp4?v=10`
     v.play().catch(() => {})
   }, [])
 
