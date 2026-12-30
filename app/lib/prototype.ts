@@ -3,27 +3,19 @@
 // Site settings. In the artifact these were driven by a "Prototype" panel; on the
 // live site they are fixed. The only thing a visitor can change is sound (the
 // speaker button in the nav), and that choice is remembered in this browser.
-// The older page versions (AboutPage, CasePage, ContactPage) stay in the code but
-// are not routed; switch a version here to bring one back.
 import { useSyncExternalStore } from 'react'
 
 export type DockMode = 'playing' | 'always' | 'off'
 export type Proto = {
-  visitors: number
-  showCount: boolean
   sampleVideo: boolean    // never on the live site: no placeholder clips
   dock: DockMode          // when the video docks bottom-right on scroll
-  formResult: 'normal' | 'error'
   leaves: boolean         // tree shadow across the top-right (on)
   sound: boolean          // wind and birds ambience (on by default)
-  aboutVersion: 'current' | 'v2'
-  caseVersion: 'current' | 'v2'
-  contactVersion: 'current' | 'v2'
   notchFrame: 'mac' | 'flat'
 }
 
 const KEY = 'dn-sound-v1'
-const LIVE: Proto = { visitors: 0, showCount: false, sampleVideo: false, dock: 'playing', formResult: 'normal', leaves: true, sound: true, aboutVersion: 'v2', caseVersion: 'v2', notchFrame: 'mac', contactVersion: 'v2' }
+const LIVE: Proto = { sampleVideo: false, dock: 'playing', leaves: true, sound: true, notchFrame: 'mac' }
 
 let state: Proto = LIVE
 if (typeof window !== 'undefined') {

@@ -1,8 +1,7 @@
-import HomeSwitch from './HomeSwitch'
-import './components/home-canvas.css'
+import ScrollHome from './home/ScrollHome'
 
-// The home is the scroll home (see HomeSwitch). The old canvas homes (PortfolioCanvas,
-// HomeCanvas) stay in the code and on the legacy-v1 branch.
+// The home: the reel, the name, about, beliefs, selected work and a way to start a project.
+// (The old canvas homes were retired; they live on in git history and the legacy-v1 branch.)
 export default function Home() {
-  return <HomeSwitch />
+  return <ScrollHome />
 }

@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   description: 'Product designer in Delhi. I design digital products and build working versions of them with AI.',
 }
 
-// AboutContent (old site) and AboutPage (first redesign) are kept in this folder.
 export default function AboutRoute() {
   return <AboutV2 />
 }
