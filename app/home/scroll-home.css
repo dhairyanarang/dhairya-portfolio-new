@@ -4,11 +4,8 @@ html:has(.sh-root) { height: auto; overflow-x: hidden; overflow-y: auto; backgro
 body:has(.sh-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .sh-root { --inset: 16px; --pad: clamp(24px, 6vw, 96px); position: relative; background: #F4F4F4; color: #111; font-family: var(--font-body); }
 .sh-board { background: #F4F4F4; }
-.sh-page { background: #F2F1EE; }
 .sh-root, .sh-root * { cursor: auto !important; }
 .sh-root :is(a, button) , .sh-root :is(a, button) * { cursor: pointer !important; }
-.sh-page nav.sn-nav { position: fixed; z-index: 54; }
-.sh-page .sn-logo { position: fixed !important; z-index: 54; }
 .sh-root .hc-ask { position: fixed; z-index: 60; }
 .sh-root .hc-ask, .sh-root .sr-rail { transition: opacity .45s ease, translate .5s cubic-bezier(.22,1,.36,1); }
 .sh-cine .hc-ask { opacity: 0; translate: 0 24px; pointer-events: none; }

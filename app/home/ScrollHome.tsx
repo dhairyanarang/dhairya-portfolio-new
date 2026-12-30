@@ -8,8 +8,7 @@
 // out of a heavy blur that only clears as the picture lands. Then: who I am, what I hold to, selected
 // work and a way to start a project.
 //
-// variant 'board' keeps the dotted board frame (content scrolls inside it, like Work);
-// variant 'page' is a plain full-width page.
+// It sits in the board frame (content scrolls inside it, like Work).
 //
 // Smoothness: everything moves by transform only (one scale and translate for the
 // whole picture, a translate for each moving word). Scroll is eased toward, so the
@@ -112,7 +111,7 @@ function Head({ title, line }: { title: string; line: string }) {
   )
 }
 
-export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
+export default function ScrollHome() {
   const router = useRouter()
   const root = useRef<HTMLDivElement>(null)
   const hero = useRef<HTMLElement>(null)
@@ -238,7 +237,7 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
     addEventListener('scroll', on, { passive: true })
     addEventListener('resize', measure)
     return () => { removeEventListener('scroll', on); removeEventListener('resize', measure); cancelAnimationFrame(raf) }
-  }, [variant])
+  }, [])
 
   // pick one file by how many pixels the screen really has: 720p for phones,
   // 1080p for most laptops, 1440p for large or high-density screens
@@ -260,11 +259,11 @@ export default function ScrollHome({ variant }: { variant: 'board' | 'page' }) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' })
     root.current!.querySelectorAll('.sh-rv').forEach(n => io.observe(n))
     return () => io.disconnect()
-  }, [variant])
+  }, [])
 
   return (
-    <div className={`sh-root sh-${variant}${variant === 'board' ? ' wk-root' : ''}`} ref={root}>
-      {variant === 'board' && <div className="wk-frame" aria-hidden="true" />}
+    <div className="sh-root sh-board wk-root" ref={root}>
+      <div className="wk-frame" aria-hidden="true" />
       <SiteNav active="home" />
 
       <section className="sh-hero" ref={hero} aria-label="Dhairya Narang, product designer">

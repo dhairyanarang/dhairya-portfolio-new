@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import CaseV2 from '../case/CaseV2'
 
-// The redesigned case studies. The older ones (onekey, ono, myroom,
-// luxury-fitness-app) have their own folders, which take precedence over this.
+// The case studies.
 const CASES: Record<string, string> = {
   'dmat-prep': 'dMAT Prep',
   'era-fit': 'ERA Fit',

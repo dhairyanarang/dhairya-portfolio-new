@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
 
+  // The four older case studies now live only on the previous site. Old links to them
+  // land there instead of on a 404.
+  async redirects() {
+    const OLD = 'https://dhairya-portfolio-old.vercel.app'
+    return [
+      ...['onekey', 'ono', 'myroom', 'luxury-fitness-app'].map(slug => ({
+        source: `/work/${slug}`, destination: `${OLD}/work/${slug}`, permanent: false,
+      })),
+      { source: '/archive', destination: '/work', permanent: false },
+    ]
+  },
+
   // the AI chat reads its knowledge from this file at runtime
   outputFileTracingIncludes: {
     '/api/ask': ['./content/**/*'],

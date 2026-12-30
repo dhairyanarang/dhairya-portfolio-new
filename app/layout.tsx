@@ -14,7 +14,6 @@ import './work/work2.css'
 import './work/case-v2.css'
 import './components/atmosphere.css'
 import './transitions.css'
-import CustomCursor from './components/CustomCursor'
 import Clarity from './components/Clarity'
 import { LeafShadows, Ambience } from './components/Atmosphere'
 import Preloader from './components/Preloader'
@@ -72,7 +71,6 @@ export default function RootLayout({
         <LeafShadows />
         <Ambience />
         <Preloader />
-        <CustomCursor />
         {!LAB && <><Analytics /><Clarity id={CLARITY_ID} /></>}
       </body>
     </html>

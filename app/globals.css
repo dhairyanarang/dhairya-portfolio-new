@@ -1,13 +1,11 @@
 @import "tailwindcss";
 
 /* Site-wide base. Each page's own stylesheet takes it from here (and turns scrolling
-   and the native cursor back on). The canvas home that most of this file used to
-   style was retired. */
+   back on). */
 *, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  cursor: none !important;
 }
 
 html, body {
@@ -18,32 +16,6 @@ html, body {
   font-family: var(--font-body);
 }
 
-/* The green cursor and its label, only on the older case-study pages (CustomCursor) */
-#cursor-arrow {
-  position: fixed;
-  top: 0; left: 0;
-  pointer-events: none;
-  z-index: 10001;
-  will-change: transform;
-}
-#cursor-tag {
-  position: fixed;
-  top: 0; left: 0;
-  background: #34C759;
-  border-radius: 6px;
-  padding: 4px 9px;
-  pointer-events: none;
-  z-index: 10000;
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 500;
-  color: #FFFFFF;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  will-change: transform;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
-}
-
 #preloader {
   position: fixed;
   top: 0; left: 0;
@@ -51,9 +23,4 @@ html, body {
   background: #EDE8E0;
   z-index: 9999;
   pointer-events: none;
-}
-
-/* the green cursor follows a mouse; on touch screens there is nothing to follow */
-@media (max-width: 1024px) {
-  #cursor-arrow, #cursor-tag { display: none; }
 }
