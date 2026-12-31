@@ -24,23 +24,42 @@
 .av-meta { position: absolute; left: var(--pad); top: var(--T); width: 220px; display: flex; flex-direction: column; gap: 0; font: 400 16px/1.4 var(--font-body); color: #909090;
   opacity: calc(1 - var(--p) * 2.4); transform: translateY(calc(var(--p) * -30px)); }
 .av-meta b { font-weight: 400; font-size: 20px; color: var(--ink); margin-bottom: 6px; }
-.av-media { position: absolute; inset: 0; overflow: hidden; background: #0E2244;
+.av-media { position: absolute; inset: 0; overflow: hidden; background: #000;
   --L: calc(var(--pad) + var(--W) * 377 / 1264); --H: calc(var(--W) * 583 / 1264);
+  --rx: var(--L); --ry: var(--T); --rw: calc(100vw - var(--pad) - var(--L)); --rh: var(--H); --cy: var(--T); --ch: var(--H);
   clip-path: inset(calc((1 - var(--p)) * var(--T)) calc((1 - var(--p)) * var(--pad)) calc((1 - var(--p)) * (100vh - var(--T) - var(--H))) calc((1 - var(--p)) * var(--L)) round calc(24px * (1 - var(--p)) + 2px)); }
-.av-poster, .av-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.av-poster { object-position: 60% 35%; transform: scale(calc(1.1 - var(--p) * .1)); transform-origin: 70% 40%; }
-.av-media video { opacity: 0; transition: opacity .5s; background: #000; }
-.is-playing .av-media video { opacity: 1; object-fit: contain; cursor: pointer; } /* the whole frame, captions included */
-/* keep the button centred on the visible card as it grows */
-.av-play { position: absolute; top: calc((1 - var(--p)) * (var(--T) + var(--H) / 2) + var(--p) * 50%); left: calc((1 - var(--p)) * (var(--L) + (100vw - var(--pad) - var(--L)) / 2) + var(--p) * 50%);
-  translate: -50% -50%; display: inline-flex; align-items: center; gap: 14px; padding: 10px 22px 10px 10px; border: 0; border-radius: 999px;
-  background: rgba(255,255,255,.36); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,.5);
-  color: #fff; font: 500 18px/21.6px var(--font-display); white-space: nowrap; transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s, background .2s; }
+/* where the card rests; measured by the scroll loop */
+.av-box { position: absolute; left: var(--L); top: var(--T); right: var(--pad); height: var(--H); visibility: hidden; pointer-events: none; }
+/* the film: a 16:9 box placed and scaled into the visible card by transform alone */
+.av-media video { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000;
+  transform-origin: 0 0; will-change: transform; cursor: pointer; }
+/* glass pills, as on the home reel */
+.av-play, .av-unmute, .av-ctrl { position: absolute; border: 0; color: #fff; background: rgba(255,255,255,.36); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.av-play { top: calc(var(--ry) + var(--rh) / 2); left: calc(var(--rx) + var(--rw) / 2); translate: -50% -50%; display: inline-flex; align-items: center; gap: 14px;
+  padding: 10px 22px 10px 10px; border-radius: 999px; font: 500 18px/21.6px var(--font-display); white-space: nowrap; transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .2s; }
 .av-play:hover { transform: scale(1.04); background: rgba(255,255,255,.46); }
 .av-play-dot { width: 44px; height: 44px; border-radius: 22px; background: #8549FB; display: grid; place-items: center; }
 .av-play-dot svg { width: 20px; height: 20px; fill: #fff; translate: 1.5px 0; }
-.is-playing .av-play { opacity: 0; }
-.is-playing .av-media:hover .av-play { opacity: 1; }
+.av-unmute { left: calc(var(--rx) + 16px + var(--p) * 40px); top: calc(var(--ry) + 16px + var(--p) * 24px); height: 36px; padding: 0 16px; border-radius: 999px;
+  font: 500 15px/1 var(--font-body); transition: background .2s; }
+.av-unmute:hover { background: rgba(255,255,255,.5); }
+/* the control bar: on hover, while stopped, or when a key is on it. It lifts clear of the ask bar and the side rail once the card fills the frame */
+.av-ctrl { left: calc(var(--rx) + 16px + var(--p) * 40px); width: calc(var(--rw) - 32px - var(--p) * 120px); top: calc(var(--ry) + var(--rh) - 60px - var(--p) * 76px);
+  height: 44px; border-radius: 999px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 6px; opacity: 0; transform: translateY(6px);
+  transition: opacity .25s, transform .25s; pointer-events: none; }
+.av-media:hover .av-ctrl, .av-media.is-held .av-ctrl, .av-ctrl:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+.av-ic { width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; color: #fff; }
+.av-ic:hover { background: rgba(255,255,255,.2); }
+.av-ic svg { width: 18px; height: 18px; fill: currentColor; }
+.av-ic svg .ln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.av-time { flex: none; min-width: 34px; font: 500 13px/1 var(--font-body); font-variant-numeric: tabular-nums; }
+.av-track { position: relative; flex: 1; height: 28px; cursor: pointer; touch-action: none; outline: none; }
+.av-track::before, .av-fill { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+.av-track::before { background: rgba(255,255,255,.35); }
+.av-fill { background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+.av-track:hover::before, .av-track:hover .av-fill { height: 6px; margin-top: -3px; }
+.av-track:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
 
 /* sections */
 .av-sec { padding: 150px var(--pad) 0; }
@@ -96,11 +115,18 @@
 @media (max-width: 900px) {
   .av-root { --pad: 24px; }
   .av-hero { grid-template-columns: 1fr; padding-top: 110px; padding-bottom: 48px; }
-  .av-reel { height: 190vh; --T: 24px; }
+  .av-reel { --T: 24px; }
   .av-hero { padding-bottom: 24px; }
   .av-meta { display: none; }
-  .av-media { clip-path: inset(calc((1 - var(--p)) * 10vh) calc((1 - var(--p)) * 24px) calc((1 - var(--p)) * 30vh) calc((1 - var(--p)) * 24px) round calc(20px * (1 - var(--p)) + 4px)); }
-  .av-play { top: calc((1 - var(--p)) * 40vh + var(--p) * 50%); left: 50%; font-size: 16px; }
+  /* on a phone the film sits in a 16:9 card in the middle of the screen while you scroll past */
+  .av-reel { height: 150vh; }
+  .av-media { --ch16: calc((100vw - 48px) * 9 / 16); clip-path: inset(calc(50% - var(--ch16) / 2) 24px calc(50% - var(--ch16) / 2) 24px round 16px); }
+  .av-box { left: 24px; right: 24px; top: calc(50% - var(--ch16) / 2); height: var(--ch16); }
+  .av-play { font-size: 16px; }
+  /* on a phone the film is a band across the card: keep the controls on the picture */
+  .av-ctrl { left: calc(var(--rx) + 12px); width: calc(var(--rw) - 24px); top: calc(var(--cy) + var(--ch) - 52px); }
+  .av-unmute { left: calc(var(--rx) + 12px); top: calc(var(--cy) + 12px); }
+  .av-play { top: calc(var(--cy) + var(--ch) / 2); }
   .av-head { grid-template-columns: 1fr; gap: 10px; }
   .av-head p { text-align: left; font-size: 17px; }
   .av-pitch { grid-template-columns: 1fr; gap: 18px; }

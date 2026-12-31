@@ -227,9 +227,10 @@ export default function ScrollHome() {
       // (each word also gets its own layer for the blur, so changing the blur never redraws the type)
       if (busy !== moving) { moving = busy; c.style.willChange = busy ? 'transform' : 'auto'; for (const n of words) n.style.willChange = busy ? 'transform, filter' : 'auto' }
       if (busy) raf = requestAnimationFrame(frame); else last = 0
-      // play only while the reel can be seen
+      // muted, the reel rests while out of sight; with sound on it keeps playing as you scroll
+      // (it stops when you leave the page)
       const v = reel.current
-      if (v) { const show = r.bottom > 0 && r.top < innerHeight; if (show && v.paused) v.play().catch(() => {}); if (!show && !v.paused) v.pause() }
+      if (v) { const show = r.bottom > 0 && r.top < innerHeight; if (show && v.paused) v.play().catch(() => {}); if (!show && !v.paused && v.muted) v.pause() }
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(frame) }
     measure()
@@ -252,6 +253,7 @@ export default function ScrollHome() {
     const base = size === '1080' ? '/home/reel' : `/home/reel-${size}`
     v.src = `${base}${av1 ? '-av1' : ''}.mp4?v=11`
     v.play().catch(() => {})
+    return () => { v.pause() } // leaving the page: the sound goes with it
   }, [])
 
   // sections fade up once as they arrive

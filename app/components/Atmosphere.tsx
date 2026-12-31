@@ -222,14 +222,18 @@ export function Ambience() {
       window.removeEventListener('blur', check); window.removeEventListener('focus', check); window.removeEventListener('pagehide', sleep)
     }
   }, [sound])
-  // any video playing with sound (the About intro) pauses when you look away
+  // a video playing with sound (the showreel, the About intro) pauses while you look away
+  // and carries on when you come back
   useEffect(() => {
     const quiet = () => {
-      if (pageInView()) return
-      document.querySelectorAll('video').forEach(v => { if (!v.muted && !v.paused) { v.pause(); v.dispatchEvent(new Event('ended')) } })
+      if (pageInView()) {
+        document.querySelectorAll<HTMLVideoElement>('video[data-held-away]').forEach(v => { delete v.dataset.heldAway; if (v.paused) v.play().catch(() => {}) })
+        return
+      }
+      document.querySelectorAll('video').forEach(v => { if (!v.muted && !v.paused) { v.dataset.heldAway = '1'; v.pause() } })
     }
-    document.addEventListener('visibilitychange', quiet); window.addEventListener('blur', quiet)
-    return () => { document.removeEventListener('visibilitychange', quiet); window.removeEventListener('blur', quiet) }
+    document.addEventListener('visibilitychange', quiet); window.addEventListener('blur', quiet); window.addEventListener('focus', quiet)
+    return () => { document.removeEventListener('visibilitychange', quiet); window.removeEventListener('blur', quiet); window.removeEventListener('focus', quiet) }
   }, [])
   useEffect(() => () => { eng.current?.stop(); eng.current = null }, [])
   return null
