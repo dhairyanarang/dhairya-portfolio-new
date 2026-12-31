@@ -250,7 +250,7 @@ export default function ScrollHome() {
     const level = { '720': '05', '1080': '08', '1440': '12' }[size]
     const av1 = v.canPlayType(`video/mp4; codecs="av01.0.${level}M.08, mp4a.40.2"`) === 'probably'
     const base = size === '1080' ? '/home/reel' : `/home/reel-${size}`
-    v.src = `${base}${av1 ? '-av1' : ''}.mp4?v=10`
+    v.src = `${base}${av1 ? '-av1' : ''}.mp4?v=11`
     v.play().catch(() => {})
   }, [])
 
@@ -272,7 +272,7 @@ export default function ScrollHome() {
           <div className="sh-comp" ref={comp}>
             <Name />
             <div className="sh-film" ref={film}>
-              <video ref={reel} poster="/home/reel-poster.webp?v=9" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: design process, ERA Fit, dMAT Prep, Notch and Content Studio" />
+              <video ref={reel} poster="/home/reel-poster.webp?v=10" muted playsInline loop autoPlay preload="auto" aria-label="Showreel: brand identity, app design for ERA, OneKey, Sakha and dMAT Prep, web platforms, Notch for macOS and Content Studio" />
             </div>
           </div>
           <button ref={unmute} className="sh-unmute" onClick={() => { const v = reel.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); if (!v.muted) v.play().catch(() => {}) }} aria-pressed={!muted}>{muted ? 'Unmute' : 'Mute'}</button>
