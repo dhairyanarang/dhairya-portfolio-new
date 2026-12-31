@@ -1,4 +1,3 @@
-/* Scroll home (lab). 'board' scrolls inside the dotted board frame; 'page' is full width. */
 /* the site locks page scroll by default (the canvas home); this page scrolls */
 html:has(.sh-root) { height: auto; overflow-x: hidden; overflow-y: auto; background: #F4F4F4; }
 body:has(.sh-root) { height: auto; overflow: visible; background: #F4F4F4; }
@@ -116,7 +115,6 @@ a:hover > .sh-arw { transform: translateX(4px); }
 .sh-pill-arw { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #8549FB; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
 .sh-pill:hover .sh-pill-arw { transform: rotate(-45deg); }
 .sh-pill .sh-arw { width: 18px; height: 18px; transform: none !important; }
-
 
 .sh-cta { text-align: center; padding-bottom: 0; }   /* the footer adds the site's standard space below */
 .sh-cta h2 { margin: 0; font: 500 clamp(44px, 6.4vw, 104px)/1 var(--font-display); letter-spacing: -0.05em; }

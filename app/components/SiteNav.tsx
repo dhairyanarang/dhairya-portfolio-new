@@ -8,7 +8,7 @@ type Page = 'home' | 'work' | 'about' | 'contact'
 
 // Top-centre navigation shared by the home board and the content pages.
 // Pages can take over Home / Contact (the board flies its camera instead).
-export default function SiteNav({ active, onHome, onContact }: { active: Page; onHome?: () => void; onContact?: () => void }) {
+export default function SiteNav({ active, onHome, onContact }: { active?: Page; onHome?: () => void; onContact?: () => void }) {
   const router = useRouter()
   const items: { id: Page; label: string; go: () => void }[] = [
     { id: 'home', label: 'Home',

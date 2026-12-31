@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from 'react'
 
 const WORDS = ['Hello', 'Hola', 'Bonjour', 'Hallo', 'Ciao', 'こんにちは', 'ನಮಸ್ಕಾರ', 'നമസ്കാരം', 'नमस्ते']
 const KEY = 'dn-hello-seen'
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
 export default function Preloader() {
   // Starts on for the server render too; a returning visitor is marked on <html>
@@ -26,6 +25,8 @@ export default function Preloader() {
 
   useEffect(() => {
     if (!run) return
+    // already greeted in this tab: skip straight to the page
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (document.documentElement.classList.contains('hello-seen')) { setRun(false); return }
     try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -122,7 +122,11 @@ export default function CaseV2({ slug }: { slug: string }) {
       </div>
 
       <header className="cv-hero">
-        <h1 className="cv-title" aria-label={c.name}>{[...c.name].map((ch, i) => <span key={i} style={{ ['--i' as string]: i }} aria-hidden="true">{ch === ' ' ? '\u00a0' : ch}</span>)}</h1>
+        {/* letters rise one by one; each word stays whole when the title wraps on a phone */}
+        <h1 className="cv-title" aria-label={c.name}>{c.name.split(' ').map((word, w, all) => {
+          const at = all.slice(0, w).join(' ').length + (w ? 1 : 0)
+          return [w ? ' ' : null, <span key={w} className="cv-word" aria-hidden="true">{[...word].map((ch, i) => <span key={i} style={{ ['--i' as string]: at + i }}>{ch}</span>)}</span>]
+        })}</h1>
         <div className="cv-sub">
           <p className="cv-lead">{c.intro}</p>
           <p className="cv-mono cv-kind">{p.kind}<br />{p.platform} · {p.year}</p>
@@ -190,7 +194,7 @@ export default function CaseV2({ slug }: { slug: string }) {
         </a>
       </section>
 
-      <SiteFooter line={p.kind === 'Client work' ? 'Building something similar?' : 'Want a tool like this built for you?'} />
+      <SiteFooter />
       <SocialRail />
       <AskBox />
     </div>

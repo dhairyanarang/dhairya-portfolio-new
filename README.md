@@ -18,7 +18,7 @@ npm run build   # the check before every deploy (also typechecks)
 
 ## Branches
 - `main` is the live site, dhairya.work.
-- `lab` is the working copy, dhairya-lab.vercel.app (built with `NEXT_PUBLIC_SITE_MODE=lab`).
+- `lab` is the working copy. Every push to it gets a Vercel preview link (lab mode: hidden from search, no analytics, the contact form doesn't send).
 - `legacy-v1` is the previous site, kept at dhairya-portfolio-old.vercel.app.
 
 See `CLAUDE.md` for how the pages are put together.

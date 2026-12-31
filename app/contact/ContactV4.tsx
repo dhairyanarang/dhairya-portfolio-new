@@ -209,6 +209,8 @@ function Booking({ onMessage }: { onMessage: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!BOOKING.link) return
+    // the embed address needs this page's host, known only in the browser
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (BOOKING.provider === 'calendly') { setSrc(bookingSrc(location.hostname)); return }
     const el = box.current
     if (!el) return

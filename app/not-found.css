@@ -1,0 +1,11 @@
+/* 404: centred on the board, in the site's two fonts and one purple */
+.nf-root { display: grid; place-items: center; min-height: 100vh; min-height: 100svh; }
+.nf-main { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 120px 24px; }
+.nf-code { font: 500 14px/1 var(--font-body); color: #8549FB; letter-spacing: .08em; }
+.nf-main h1 { margin: 18px 0 0; font: 500 clamp(40px, 5vw, 64px)/1.08 var(--font-display); letter-spacing: -0.05em; color: #121212; }
+.nf-main p { margin: 16px 0 0; font: 400 18px/1.45 var(--font-body); color: #6B6B6B; }
+.nf-links { display: flex; align-items: center; gap: 22px; margin-top: 32px; }
+.nf-btn { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: #8549FB; color: #fff;
+  font: 500 16px/1 var(--font-body); text-decoration: none; transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .2s; }
+.nf-btn:hover { transform: translateY(-2px); background: #7536F0; }
+.nf-link { font: 500 16px/1 var(--font-body); color: #121212; text-decoration: underline; text-underline-offset: 4px; }

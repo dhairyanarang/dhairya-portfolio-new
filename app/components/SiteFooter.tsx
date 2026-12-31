@@ -6,8 +6,8 @@ import Keycaps from './Keycaps'
 // The closing block on every content page (Figma 53:1258): just the socials as
 // keycaps with their handwritten notes. The small print sits on either side of
 // the chat bar at the bottom of the screen, and only fades in once the page
-// reaches its end. `line` and `cta` are kept for old call sites and ignored.
-export default function SiteFooter(_: { line?: string; cta?: boolean; bare?: boolean } = {}) {
+// reaches its end.
+export default function SiteFooter() {
   const [toast, setToast] = useState('')
   const [inView, setInView] = useState(false)
   const [end, setEnd] = useState(false)

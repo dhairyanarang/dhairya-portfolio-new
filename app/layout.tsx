@@ -7,7 +7,7 @@ import './globals.css'
 import './fonts.css'
 import './components/keycaps.css'
 import './components/ask.css'
-import './components/video-block.css'
+import './components/poster-video.css'
 import './work/pages.css'
 import './work/case.css'
 import './work/work2.css'
@@ -18,13 +18,14 @@ import Clarity from './components/Clarity'
 import { LeafShadows, Ambience } from './components/Atmosphere'
 import Preloader from './components/Preloader'
 import PageSignal from './components/PageSignal'
+import { IS_LAB } from './lib/lab'
 
 // Microsoft Clarity (session recording). Its id is public (ships in the client
 // script). The <Clarity> component skips localhost/dev, so only real visitors
 // are recorded.
 const CLARITY_ID = 'xbzd0yoa6p'
 
-const LAB = process.env.NEXT_PUBLIC_SITE_MODE === 'lab'
+const LAB = IS_LAB
 const TITLE = 'Dhairya Narang, Product Designer'
 const DESCRIPTION = 'Product designer in Delhi. I design digital products and build working versions of them with AI.'
 
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-  // the lab copy (its own link, for trying changes) stays out of search
+  // preview copies (for trying changes) stay out of search
   ...(LAB ? { robots: { index: false, follow: false } } : {}),
 }
 

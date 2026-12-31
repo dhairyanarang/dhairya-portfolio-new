@@ -248,7 +248,7 @@ export default function AboutV2() {
         <div className="av-portrait av-rv"><img src="/about/portrait.webp" alt="" loading="lazy" /></div>
       </section>
 
-      <SiteFooter bare />
+      <SiteFooter />
       <SocialRail />
       <AskBox />
     </div>

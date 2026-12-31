@@ -38,14 +38,8 @@ nav.sn-nav button:focus-visible { outline: 2px solid #8549FB; outline-offset: 2p
 @font-face { font-family: 'Hello Ml'; src: url('/fonts/hello-ml.woff2') format('woff2'); font-weight: 500; unicode-range: U+0D00-0D7F; }
 @font-face { font-family: 'Hello Jp'; src: url('/fonts/hello-jp.woff2') format('woff2'); font-weight: 500; unicode-range: U+3040-30FF; }
 
-/* Logo, top left on every page */
-html body .sn-logo { position: absolute; top: 22px; left: 32px; z-index: 50; font: 700 24px/1 var(--font-hand); color: #8549FB; text-decoration: none; background: none; border: 0; padding: 4px 2px;
-  cursor: pointer !important; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-html body .sn-logo:hover { transform: rotate(-3deg) scale(1.04); }
-@media (max-width: 900px) { html body .sn-logo { display: none; } }
-
 /* hold the home board's entrance animations until the preloader lifts */
-html.pl-on .hc-note p, html.pl-on .hc-note path, html.pl-on .hc-squiggle path, html.pl-on .kc-slot { animation-play-state: paused !important; }
+html.pl-on .kc-slot { animation-play-state: paused !important; }
 
 /* Preloader: full purple, "hello" in many languages */
 .pl { position: fixed; inset: 0; z-index: 3000; background: #8549FB; display: grid; place-items: center; will-change: transform; }

@@ -90,7 +90,7 @@ export default function WorkList() {
         })}
       </main>
 
-      <div className="wl-foot"><SiteFooter line="Want something like this for your product?" /></div>
+      <div className="wl-foot"><SiteFooter /></div>
       <SocialRail />
       <AskBox />
     </div>

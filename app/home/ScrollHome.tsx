@@ -70,7 +70,6 @@ function About({ onOpen }: { onOpen: (e: MouseEvent, href: string) => void }) {
     <section className="sh-sec sh-about">
       <div className="ab-top sh-rv"><span className="ab-label">About</span><h2 className="sh-big">I turn napkin sketches into products people love using.</h2></div>
       <div className="ab-cols sh-rv">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <figure><img src="/about/portrait.webp" alt="Dhairya Narang" loading="lazy" /><figcaption><span>Dhairya Narang</span><span>Delhi, IN</span></figcaption></figure>
         <p>{P1}</p>
         <p>{P2}</p>

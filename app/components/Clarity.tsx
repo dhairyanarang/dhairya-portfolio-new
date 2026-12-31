@@ -12,7 +12,10 @@ export default function Clarity({ id }: { id: string }) {
     if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) return
     if ((window as unknown as { clarity?: unknown }).clarity) return // already loaded
 
+    // Clarity's own loader snippet, kept as Microsoft ships it
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ;(function (c: any, l: Document, a: string, r: string, i: string) {
+      // eslint-disable-next-line prefer-rest-params
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) }
       const t = l.createElement(r) as HTMLScriptElement
       t.async = true

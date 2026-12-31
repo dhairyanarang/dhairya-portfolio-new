@@ -5,7 +5,7 @@
 
 import type { Case } from './case/types'
 import { Shot, Phone } from './case/kit'
-import { Row, Cap, Chips, Tall, Strip, NotchMotion } from './case/visuals'
+import { Row, Cap, Strip } from './case/visuals'
 import { NotchTry } from './notch/NotchProto'
 
 const D = '/work/dmat/'

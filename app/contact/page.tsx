@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import ContactV4 from './ContactV4'
-import './contact.css'
 import './contact-v2.css'
 import './contact-v3.css'
 import './contact-v4.css'
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 // ContactV4: the one-screen message form and the booking calendar.
-// On the lab copy V4 never sends; it shows the result as if it had.
+// On preview copies V4 never sends; it shows the result as if it had.
 export default function ContactRoute() {
   return <ContactV4 />
 }

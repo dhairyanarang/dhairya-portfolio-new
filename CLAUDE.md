@@ -24,11 +24,11 @@ Path alias: `@/*` → repo root (e.g. `@/app/...`).
 ## Deploys
 
 - `main` → dhairya.work (Vercel project `dhairya-portfolio-new`, deploys on push).
-- `lab` → dhairya-lab.vercel.app (Vercel project `dhairya-lab`, built with
-  `NEXT_PUBLIC_SITE_MODE=lab`; deploy it explicitly). Work happens on `lab`; it is merged
-  into `main` only after a thumbs-up.
-- Lab mode (`IS_LAB` in `app/lib/lab.ts`) only: hides the site from search engines, turns
-  analytics off and makes the contact form pretend to send.
+- `lab` → a Vercel preview deployment of the same project on every push. Work happens on
+  `lab`; it is merged into `main` only after a thumbs-up.
+- Lab mode (`IS_LAB` in `app/lib/lab.ts`) is on for preview deployments (or with
+  `NEXT_PUBLIC_SITE_MODE=lab`): hides the site from search engines, turns analytics off and
+  makes the contact form pretend to send.
 - `legacy-v1` holds the previous site, deployed once at dhairya-portfolio-old.vercel.app.
 
 ## Architecture

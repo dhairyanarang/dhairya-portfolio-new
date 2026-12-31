@@ -3,7 +3,7 @@
 // Building blocks for case studies. Every visual here shows real material:
 // screenshots and recordings of the actual apps, framed and animated.
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 export function useSeen<T extends HTMLElement>(threshold = 0.25, once = true) {
   const ref = useRef<T>(null)
@@ -92,13 +92,6 @@ export function Phone({ src, alt, className, style }: { src: string; alt?: strin
   )
 }
 
-// Reveal wrapper: children rise in, one after another.
-export function Rise({ children, className, as: Tag = 'div', delay = 0, style }: { children: ReactNode; className?: string; as?: 'div' | 'section' | 'ul'; delay?: number; style?: CSSProperties }) {
-  const [ref, seen] = useSeen<HTMLDivElement>(0.2)
-  const T = Tag as 'div'
-  return <T ref={ref} className={`k-rise${seen ? ' seen' : ''}${className ? ' ' + className : ''}`} style={{ ...style, ['--rd' as string]: `${delay}s` }}>{children}</T>
-}
-
 // A number that counts up once, keeping any prefix and suffix.
 export function Count({ value }: { value: string }) {
   const [ref, seen] = useSeen<HTMLSpanElement>(0.6)
@@ -107,11 +100,15 @@ export function Count({ value }: { value: string }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     if (!seen || !m) return
+    // reduced motion: show the final number without counting up
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(target); return }
     let raf = 0; const t0 = performance.now()
     const tick = (t: number) => { const k = Math.min(1, (t - t0) / 1400); setN(target * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(tick) }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
+  // runs once when the number scrolls into view; value and target are fixed props
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seen])
   if (!m || (m[3] ?? '').startsWith('.')) return <span ref={ref}>{value}</span>
   const dec = (m[2].split('.')[1] || '').length
@@ -119,17 +116,3 @@ export function Count({ value }: { value: string }) {
   return <span ref={ref}>{m[1]}{seen ? shown : '0'}{m[3] ?? ''}</span>
 }
 
-// Hand-drawn underline/circle behind a word.
-export function Mark({ children, kind = 'line' }: { children: ReactNode; kind?: 'line' | 'circle' }) {
-  const [ref, seen] = useSeen<HTMLSpanElement>(0.8)
-  return (
-    <span ref={ref} className={`k-mark k-${kind}${seen ? ' seen' : ''}`}>
-      {children}
-      <svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
-        {kind === 'line'
-          ? <path pathLength={1} d="M4 30 Q60 22 110 28 T196 24" />
-          : <path pathLength={1} d="M100 4 Q190 6 194 20 Q192 36 100 37 Q8 36 6 20 Q10 4 112 6" />}
-      </svg>
-    </span>
-  )
-}
