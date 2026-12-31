@@ -157,6 +157,9 @@ export function pageInView() {
   return typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus()
 }
 
+// a video playing with its sound on (the About intro): the ambience steps aside for it
+const talking = () => typeof document !== 'undefined' && [...document.querySelectorAll('video')].some(v => !v.muted && !v.paused && !v.ended)
+
 export function Ambience() {
   const { sound } = useProto()
   const eng = useRef<Engine | null>(null)
@@ -186,7 +189,7 @@ export function Ambience() {
       const e = eng.current
       if (fromGesture && (fresh || e.ctx.state !== 'running')) unlock(e.ctx)
       if (e.ctx.state !== 'running') { audio.startedAt = performance.now(); e.ctx.resume().then(() => e.nudge(), () => {}) }
-      fade(LEVEL, 0.8)
+      fade(talking() ? 0 : LEVEL, 0.8)
     }
     const onGesture = () => { gestured = true; go(true) }
     // fade out, then suspend the audio entirely while the page isn't in front of you
@@ -197,6 +200,10 @@ export function Ambience() {
       sleepT = window.setTimeout(() => { if (!pageInView()) eng.current?.ctx.suspend().catch(() => {}) }, 450)
     }
     const check = () => (pageInView() ? go() : sleep())
+    // media events don't bubble, so listen in the capture phase
+    const onMedia = () => { if (eng.current && pageInView()) fade(talking() ? 0 : LEVEL, talking() ? 0.15 : 0.8) }
+    const MEDIA = ['play', 'playing', 'pause', 'ended', 'volumechange'] as const
+    MEDIA.forEach(n => document.addEventListener(n, onMedia, true))
     go()
     // Browsers never let a page make sound before the visitor's first click, tap or
     // key press, so the sound starts on that first interaction. Listen in the
@@ -209,6 +216,7 @@ export function Ambience() {
     window.addEventListener('pagehide', sleep)
     return () => {
       clearTimeout(sleepT)
+      MEDIA.forEach(n => document.removeEventListener(n, onMedia, true))
       GESTURES.forEach(n => window.removeEventListener(n, onGesture, true))
       document.removeEventListener('visibilitychange', check)
       window.removeEventListener('blur', check); window.removeEventListener('focus', check); window.removeEventListener('pagehide', sleep)

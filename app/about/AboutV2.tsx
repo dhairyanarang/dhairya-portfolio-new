@@ -12,7 +12,6 @@ import SiteFooter from '@/app/components/SiteFooter'
 import SocialRail from '@/app/components/SocialRail'
 import AskBox from '@/app/components/AskBox'
 import { go } from '@/app/lib/go'
-import { useProto, SAMPLE_VIDEO } from '@/app/lib/prototype'
 
 export const JOURNEY = [
   { when: 'October 2026', where: 'AlphaLaw', line: 'Designing AI workflows for US personal-injury law firms.' },
@@ -35,7 +34,6 @@ function Arrow() {
 
 export default function AboutV2() {
   const router = useRouter()
-  const proto = useProto()
   const root = useRef<HTMLDivElement>(null)
   const reel = useRef<HTMLElement>(null)
   const vid = useRef<HTMLVideoElement>(null)
@@ -70,12 +68,13 @@ export default function AboutV2() {
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); io.disconnect() }
   }, [])
 
-  const file = proto.sampleVideo ? SAMPLE_VIDEO : undefined
+  // pause and resume where you left off; after the end it starts again
   const toggle = () => {
     const v = vid.current
     if (!v) return
     if (playing) { v.pause(); setPlaying(false); return }
-    v.muted = false; v.currentTime = 0; v.play().then(() => setPlaying(true)).catch(() => {})
+    if (v.ended) v.currentTime = 0
+    v.muted = false; v.play().then(() => setPlaying(true)).catch(() => {})
   }
   const start = () => go(router, '/contact')
 
@@ -103,12 +102,16 @@ export default function AboutV2() {
           </div>
           <div className="av-media">
             <img className="av-poster" src="/about/portrait.webp" alt="Dhairya in profile, against a blue patterned wall" />
-            {file && <video ref={vid} src={file} playsInline preload="metadata" onEnded={() => setPlaying(false)} />}
-            {/* the play button appears once the intro video is added */}
-            {file && <button className="av-play" onClick={toggle} aria-pressed={playing}>
+            {/* AV1 where the browser plays it (same quality, smaller file), H.264 everywhere else */}
+            <video ref={vid} playsInline preload="metadata" onClick={toggle} onEnded={() => setPlaying(false)} onPause={() => setPlaying(false)}
+              aria-label="Intro video: Dhairya on how he designs and builds products">
+              <source src="/about/intro-av1.mp4?v=1" type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"' />
+              <source src="/about/intro.mp4?v=1" type="video/mp4" />
+            </video>
+            <button className="av-play" onClick={toggle} aria-pressed={playing}>
               <span className="av-play-dot" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6.67 4.58v10.84L15.42 10z" /></svg></span>
               {playing ? 'Pause' : 'Watch the intro'}
-            </button>}
+            </button>
           </div>
         </div>
       </section>
