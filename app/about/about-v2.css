@@ -25,10 +25,12 @@
   opacity: calc(1 - var(--p) * 2.4); transform: translateY(calc(var(--p) * -30px)); }
 .av-meta b { font-weight: 400; font-size: 20px; color: var(--ink); margin-bottom: 6px; }
 .av-media { position: absolute; inset: 0; overflow: hidden; background: #000;
-  --L: calc(var(--pad) + var(--W) * 377 / 1264); --H: calc(var(--W) * 583 / 1264);
+  --L: calc(var(--pad) + var(--W) * 377 / 1264); /* the card's height, worked from the viewport width: a % inside --pad would be read against the
+     height here, which made the card too tall on big screens */
+  --H: calc((100vw - 2 * max(calc(var(--inset) + 72px), calc((100vw - 1264px) / 2))) * 887 / 1264 * 9 / 16);
   --rx: var(--L); --ry: var(--T); --rw: calc(100vw - var(--pad) - var(--L)); --rh: var(--H); --cy: var(--T); --ch: var(--H);
   clip-path: inset(calc((1 - var(--p)) * var(--T)) calc((1 - var(--p)) * var(--pad)) calc((1 - var(--p)) * (100vh - var(--T) - var(--H))) calc((1 - var(--p)) * var(--L)) round calc(24px * (1 - var(--p)) + 2px)); }
-/* where the card rests; measured by the scroll loop */
+/* where the card rests, a 16:9 card so the film fills it with nothing trimmed; measured by the scroll loop */
 .av-box { position: absolute; left: var(--L); top: var(--T); right: var(--pad); height: var(--H); visibility: hidden; pointer-events: none; }
 /* the film: a 16:9 box placed and scaled into the visible card by transform alone */
 .av-media video { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000;

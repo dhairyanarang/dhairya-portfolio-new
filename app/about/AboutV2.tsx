@@ -67,9 +67,10 @@ export default function AboutV2() {
         const g = innerWidth > 900 ? p : 0
         const rx = (b.left - m.left) * (1 - g), ry = (b.top - m.top) * (1 - g)
         const rw = b.width + (m.width - b.width) * g, rh = b.height + (m.height - b.height) * g
-        // the film fills the card (on a laptop the open frame is close to 16:9, so almost nothing is
-        // trimmed); on a tall phone screen it shows the whole picture instead. Moved by transform only
-        const cw = rw / rh >= 1.3 ? Math.max(rw, rh * 16 / 9) : Math.min(rw, rh * 16 / 9), ch = cw * 9 / 16
+        // on a laptop the film always fills the card, whatever its shape, with no black bars (the
+        // edges are trimmed instead); on a phone, where the card is 16:9, it shows the whole picture.
+        // Moved by transform only
+        const cw = innerWidth > 900 ? Math.max(rw, rh * 16 / 9) : Math.min(rw, rh * 16 / 9), ch = cw * 9 / 16
         const s = media.current.style
         reel.current.style.setProperty('--p', p.toFixed(4))
         s.setProperty('--rx', `${rx.toFixed(1)}px`); s.setProperty('--ry', `${ry.toFixed(1)}px`)
