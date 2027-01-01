@@ -298,7 +298,8 @@ body:has(.wk-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .v-phones .k-island { display: none; }
 
 /* Sakha: three real screens in iPhones, in a row, on the app's own lavender, each with a short caption */
-.v-skp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 48px 44px 40px; border-radius: 24px; background: #F1F1FF; container-type: inline-size; }
+.v-skp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 48px 44px 40px; border-radius: 24px; background: #F1F1FF; container-type: inline-size;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 30px 60px -40px rgba(0,0,0,.4); }  /* the same lift as the cover, so the pale panel holds against the grey page */
 .v-skp figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .v-skp figure:nth-child(2) { margin-top: 44px; }
 .v-skp img { display: block; width: 100%; max-width: 250px; height: auto; filter: drop-shadow(0 2px 3px rgba(33,29,120,.12)) drop-shadow(0 22px 28px rgba(33,29,120,.2)); }

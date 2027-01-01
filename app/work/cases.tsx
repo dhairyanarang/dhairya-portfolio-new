@@ -237,7 +237,7 @@ const sakha: Case = {
       </div>,
     },
     {
-      id: 'today', kicker: 'Her day', title: 'Only today, and one tap to confirm',
+      id: 'today', kicker: 'For parents', title: 'Only today, and one tap to confirm',
       text: 'Home shows today’s medicines by morning, afternoon and evening, the readings to record and a walk to log. A dose can be confirmed at any time, and nothing is ever called “missed”.',
       visual: <SakhaPhones items={[
         { src: 'home', label: 'Today, one card per time of day' },
