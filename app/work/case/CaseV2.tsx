@@ -154,6 +154,7 @@ export default function CaseV2({ slug }: { slug: string }) {
         {!c.noOutcome && <Row label="The outcome" statement={c.glance.outcome} text={c.resultsNote}>
           {c.wins && <ol className="cv-wins">{c.wins.map(w => <li key={w.t}><b>{w.t}</b><span>{w.d}</span></li>)}</ol>}
           {c.results && <div className="cv-results">{c.results.map(r => <div key={r.l}><b><Count value={r.n} /></b><span>{r.l}</span></div>)}</div>}
+          {c.footnote && <p className="cv-foot">{c.footnote}</p>}
         </Row>}
         {/* full-width pieces (a live prototype) close the story, right before the next project */}
         {c.chapters.filter(ch => ch.layout === 'full').map(ch => <Row key={ch.id} full label={ch.kicker} statement={ch.title} text={ch.text}>{ch.visual}</Row>)}

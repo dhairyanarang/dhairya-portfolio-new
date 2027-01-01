@@ -17,6 +17,8 @@ import './transitions.css'
 import Clarity from './components/Clarity'
 import { LeafShadows, Ambience } from './components/Atmosphere'
 import Preloader from './components/Preloader'
+import PhoneNotice from './components/PhoneNotice'
+import './components/phone-notice.css'
 import PageSignal from './components/PageSignal'
 import { IS_LAB } from './lib/lab'
 
@@ -72,6 +74,7 @@ export default function RootLayout({
         <LeafShadows />
         <Ambience />
         <Preloader />
+        <PhoneNotice />
         {!LAB && <><Analytics /><Clarity id={CLARITY_ID} /></>}
       </body>
     </html>

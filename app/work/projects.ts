@@ -11,7 +11,7 @@ export type Project = {
   role: string
   status: string
   link?: { label: string; href: string }
-  art: 'dmat' | 'era' | 'notch' | 'studio'
+  art: 'dmat' | 'era' | 'notch' | 'studio' | 'sakha'
   headline: string           // the line in the hero panel
   intro: string              // two sentences, max
   tint: string
@@ -27,6 +27,25 @@ export type Project = {
 }
 
 export const PROJECTS: Project[] = [
+  {
+    slug: 'sakha', name: 'Sakha', art: 'sakha', tint: '#F1F1FF',
+    headline: 'Part of their care, from far away.',
+    intro: 'A daily health companion for parents who live on their own, and for their children who live far away. Medicines, readings and documents in one place, with the family kept in the loop.',
+    oneLiner: 'A health companion for parents living on their own, and their children far away.',
+    kind: 'Side project', year: '2026', platform: 'Phone web app', role: 'Research, design and build, solo', status: 'Live',
+    link: { label: 'sakha.dhairya.work', href: 'https://sakha.dhairya.work' },
+    brief: 'I’ve lived away from my parents for 11 years. From far away, I watched them miss doses, search drawers for old prescriptions and forget to note a reading that mattered. Sakha started as something small, built for them first.',
+    did: [
+      'Spoke with adult children living away, parents on daily medicines, and doctors',
+      'Wrote the PRD and information architecture, then designed a 14-component system in Figma',
+      'Built it with Claude Code in eight days: Hindi and English, family accounts, reminders',
+    ],
+    decisions: [
+      { t: 'Designed for one person', d: 'A woman in her late sixties with reading glasses and unsteady hands.' },
+      { t: 'Only today on Home', d: 'Today’s medicines, readings and a walk. History lives one tap away.' },
+      { t: 'One screen for the family', d: 'Her day at a glance. Only she can confirm a dose or change anything.' },
+    ],
+  },
   {
     slug: 'dmat-prep', name: 'dMAT Prep', art: 'dmat', tint: '#EEF0FF',
     headline: 'Fresh practice. Every single time.',
@@ -114,6 +133,11 @@ export const PROJECTS: Project[] = [
 
 // What the Work list shows for each project.
 export const LIST: Record<string, { lines: [string, string]; tags: string[]; video?: string; poster?: string; title?: string }> = {
+  sakha: {
+    lines: ['I’ve lived away from my parents for 11 years. Sakha is the companion I wanted for them: medicines, readings and documents in one place, with the family kept in the loop.',
+      'Designed for one person, a woman in her late sixties, in Hindi and English. Live since September 2026 and used by families, starting with my own.'],
+    tags: ['Research, design and build', 'Phone web app', 'Live'],
+  },
   'dmat-prep': {
     title: 'dMAT Prep Tool',
     lines: ['The dMAT is a brand-new test for German master’s applicants, and when it launched there was almost nothing to practise on. I was sitting it myself, so I designed and built the practice hub I wanted.',
@@ -137,7 +161,7 @@ export const LIST: Record<string, { lines: [string, string]; tags: string[]; vid
   },
 }
 
-const ORDER = ['dmat-prep', 'era-fit', 'content-studio', 'notch']
+const ORDER = ['dmat-prep', 'sakha', 'era-fit', 'content-studio', 'notch']
 PROJECTS.sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug))
 
 export const projectBySlug = (slug: string) => PROJECTS.find(p => p.slug === slug)

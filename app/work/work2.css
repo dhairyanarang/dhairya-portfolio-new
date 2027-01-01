@@ -296,3 +296,23 @@ body:has(.wk-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .v-phones .k-phone-in { inset: 0; border-radius: 0; overflow: visible; background: none !important; }
 .v-phones .k-phone-in img { object-fit: contain !important; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)) drop-shadow(0 24px 30px rgba(0,0,0,.18)); }
 .v-phones .k-island { display: none; }
+
+/* Sakha: three real screens in a row, on the app's own lavender, each with a short caption */
+.v-skp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 48px 44px 40px; border-radius: 24px; background: #F1F1FF; container-type: inline-size; }
+.v-skp figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.v-skp figure:nth-child(2) { margin-top: 44px; }
+.v-skp .sk-dev { width: 100%; max-width: 250px; }
+.v-skp figcaption { font: 500 15px/1.35 var(--font-body); color: #3C39B3; text-align: center; max-width: 220px; }
+@media (max-width: 640px) {
+  .v-skp { gap: 10px; padding: 26px 14px 22px; border-radius: 18px; }
+  .v-skp figure { gap: 10px; } .v-skp figure:nth-child(2) { margin-top: 22px; }
+  .v-skp figcaption { font-size: 12px; }
+}
+
+/* Sakha research: who I spoke to, and what each group asked for */
+.v-heard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.v-heard > div { padding: 28px 28px 30px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+.v-heard b { display: block; font: 500 44px/1 var(--font-display); letter-spacing: -0.04em; color: #8549FB; }
+.v-heard span { display: block; margin-top: 10px; font: 500 15px/1.3 var(--font-body); color: rgba(18,18,18,.55); }
+.v-heard p { margin: 18px 0 0; font: 400 18px/1.45 var(--font-body); color: #121212; }
+@media (max-width: 900px) { .v-heard { grid-template-columns: 1fr; } .v-heard > div { padding: 22px; } .v-heard b { font-size: 36px; } }

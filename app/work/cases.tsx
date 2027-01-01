@@ -1,12 +1,14 @@
 // Case-study content. Every number here was measured or stated by Dhairya, and
 // every image is a real screen or recording of the app (dMAT Prep recorded from
 // its own code, Notch from its approved prototype and the app's review renders,
-// Content Studio from the app's own screenshots).
+// Content Studio from the app's own screenshots, Sakha from the live app's own code
+// rendered with sample data).
 
 import type { Case } from './case/types'
 import { Shot, Phone } from './case/kit'
 import { Row, Cap, Strip } from './case/visuals'
 import { NotchTry } from './notch/NotchProto'
+import { SakhaPhones } from './showcase/Sakha'
 
 const D = '/work/dmat/'
 const N = '/work/notch/'
@@ -211,6 +213,88 @@ const studio: Case = {
   },
 }
 
+const sakha: Case = {
+  slug: 'sakha',
+  name: 'Sakha',
+  tagline: 'Part of their care, from far away.',
+  intro: 'A daily health companion for parents who live on their own, and for their children who live far away. Medicines, readings and documents in one place, with the family kept in the loop.',
+  facts: [['Role', 'Research, design and build, solo'], ['Built with', 'Figma, Next.js, Claude Code'], ['Platform', 'Phone web app, Android first'], ['Status', 'Live since September 2026']],
+  link: { label: 'sakha.dhairya.work', href: 'https://sakha.dhairya.work' },
+  glance: {
+    problem: 'Parents manage their medicines on their own, and children living away want to help but have no way in.',
+    approach: 'Design for one person: a woman in her late sixties who needs her reading glasses, whose hands aren’t always steady, and who trusts WhatsApp more than apps.',
+    outcome: 'Live since September 2026, and used by families, starting with my own.',
+  },
+  bento: [],
+  chapters: [
+    {
+      id: 'research', kicker: 'Research', title: 'Everyone wanted the same thing',
+      text: 'I spoke with adult children living away from home, parents on daily medicines, and doctors. What they asked for decided what Sakha does, and what it leaves out.',
+      visual: <div className="v-heard">
+        <div><b>5+</b><span>Children living away</span><p>Wanted to be more involved in their parents’ health.</p></div>
+        <div><b>3+</b><span>Parents on daily medicines</span><p>Wanted reminders, one place for documents, and to see their progress.</p></div>
+        <div><b>2+</b><span>Doctors</span><p>Keeping the family in sync, with everything in one place, was what stood out.</p></div>
+      </div>,
+    },
+    {
+      id: 'today', kicker: 'Her day', title: 'Only today, and one tap to confirm',
+      text: 'Home shows today’s medicines by morning, afternoon and evening, the readings to record and a walk to log. A dose can be confirmed at any time, and nothing is ever called “missed”.',
+      visual: <SakhaPhones items={[
+        { src: 'home', label: 'Today, one card per time of day' },
+        { src: 'record', label: 'A ruler to pick the reading, no typing' },
+        { src: 'meds', label: 'Her medicines and when she takes them' },
+      ]} />,
+    },
+    {
+      id: 'family', kicker: 'Family', title: 'One screen for the family, one day at a time',
+      text: 'A son or daughter sees her day on a single screen: which medicines are confirmed, the readings she recorded, and every document. They can add a reading or a report. Only she confirms a dose or changes anything.',
+      visual: <SakhaPhones items={[
+        { src: 'family', label: 'Her day, at a glance' },
+        { src: 'fam-cal', label: 'Any past day, exactly as it was' },
+        { src: 'profile', label: 'The family she invited' },
+      ]} />,
+    },
+    {
+      id: 'health', kicker: 'Health', title: 'Readings she can follow over time',
+      text: 'Sugar, blood pressure and weight, each with its history and a chart that shows the typical range. Weight has no range, on purpose. Sakha keeps records and never diagnoses.',
+      visual: <SakhaPhones items={[
+        { src: 'health', label: 'Medicines, readings and documents together' },
+        { src: 'sugar', label: 'The typical range, drawn on the chart' },
+        { src: 'bp', label: 'Two readings, two bands' },
+      ]} />,
+    },
+    {
+      id: 'language', kicker: 'Language', title: 'Hindi from the very first screen',
+      text: 'The first thing Sakha asks is which language she’s comfortable with. Every screen, date and reminder works in Hindi and English, and numbers stay 0–9, the way her glucometer prints them.',
+      visual: <SakhaPhones items={[
+        { src: 'lang', label: 'Her language, asked first' },
+        { src: 'home-hi', label: 'Home, in Hindi' },
+        { src: 'health-hi', label: 'Health, in Hindi' },
+      ]} />,
+    },
+  ],
+  iteration: {
+    title: 'What I cut, and why',
+    text: 'I wrote the PRD and information architecture before building, designed the component library in Figma, then directed Claude Code screen by screen. Every feature had to earn its place on her screen.',
+    steps: [
+      { when: 'Aug 2026', title: 'Research and the PRD', text: 'Conversations with families and doctors, then a frozen V1 spec.' },
+      { when: '26 Aug', title: 'The build starts', text: 'From a 14-component library made in Figma.' },
+      { when: '30 Aug', title: 'The mood check-in goes', text: 'Nothing in the app ever used the answer.' },
+      { when: '2 Sep', title: 'Family View, rebuilt', text: 'One screen, one day.' },
+      { when: 'Sep 2026', title: 'Live', text: 'Eight days of building, at sakha.dhairya.work.', mark: true },
+    ],
+    lessons: [
+      { t: 'Fewer fields to add a medicine', before: 'Dosage, before or after food, start and end dates.', after: 'A name and the times of day. A condition and a note are optional.' },
+      { t: 'Stop asking how she feels', before: 'A daily mood check-in on Home.', after: 'Removed. Nothing in the app ever used the answer.' },
+      { t: 'One screen for the family', before: 'Her information spread across several screens.', after: 'Family View: her day on one screen, with no menus to learn.' },
+      { t: 'Updates that arrive on time', before: 'Family updates took up to 53 seconds to arrive.', after: 'Under a second, with a timer as the safety net.' },
+    ],
+  },
+  results: [{ n: '1', l: 'tap to confirm a dose' }, { n: '2', l: 'languages, Hindi and English' }, { n: '30', l: 'curated videos in the Library' }, { n: '8', l: 'days from first commit to launch' }],
+  resultsNote: 'A hospital in my hometown recognised the project with a certificate. The open problem now is habit: parents are set in their routines, so making Sakha part of their day is what I’m working on next.',
+  footnote: 'The screens are the live app’s own code, shown with sample data. Sakha keeps records and reminders; it does not give medical advice.',
+}
+
 const era: Case = {
   slug: 'era-fit',
   name: 'ERA Fit',
@@ -251,4 +335,4 @@ const era: Case = {
   ],
 }
 
-export const CASES: Record<string, Case> = { 'dmat-prep': dmat, notch, 'content-studio': studio, 'era-fit': era }
+export const CASES: Record<string, Case> = { 'dmat-prep': dmat, sakha, notch, 'content-studio': studio, 'era-fit': era }

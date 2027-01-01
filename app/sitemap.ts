@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/about',
     '/work',
     '/work/dmat-prep',
+    '/work/sakha',
     '/work/era-fit',
     '/work/notch',
     '/work/content-studio',

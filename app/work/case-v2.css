@@ -130,3 +130,4 @@
 
 /* the giant title's line box overlaps the top row; keep "All work" clickable */
 .cv-top { position: relative; z-index: 3; }
+.cv-foot { margin: 36px 0 0; font: 400 14px/1.5 var(--font-body); color: rgba(18,18,18,.5); max-width: 560px; }

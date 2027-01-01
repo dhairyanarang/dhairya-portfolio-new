@@ -5,6 +5,7 @@ import CaseV2 from '../case/CaseV2'
 // The case studies.
 const CASES: Record<string, string> = {
   'dmat-prep': 'dMAT Prep',
+  sakha: 'Sakha',
   'era-fit': 'ERA Fit',
   notch: 'Notch',
   'content-studio': 'Content Studio',

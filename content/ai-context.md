@@ -114,6 +114,30 @@ and built the tool he wished existed.
 - Built with Next.js and Claude Code. Independent; not affiliated with the test's
   organisers.
 
+### Sakha · side project · research, design and build, solo · live at sakha.dhairya.work
+A daily health companion for parents who live on their own, and for their children who
+live far away. He has lived away from his parents for 11 years and watched them miss doses,
+search for old prescriptions and forget to note readings, so he built it for them first.
+- Research: conversations with 5+ adult children living away from home, 3+ parents on
+  daily medicines and 2+ doctors. Children wanted to be more involved in their parents'
+  health; parents wanted reminders, one place for documents and to see their progress;
+  doctors said keeping the family in sync, with everything in one place, stood out.
+- Designed for one person: a woman in her late sixties who needs her reading glasses,
+  whose hands aren't always steady, and who is comfortable with WhatsApp and little else.
+- Her Home shows only today: medicines by morning, afternoon and evening, confirmed in one
+  tap at any time (nothing is ever called "missed"), readings to record and a walk to log.
+- Family members get one screen showing her day: confirmed medicines, readings and
+  documents. They can add a reading or a document; only she confirms doses or edits.
+- Sugar, blood pressure and weight with history and charts showing the typical range.
+  It keeps records and reminders and never gives medical advice.
+- Full Hindi and English. A Library of 30 curated wellness videos in 8 categories.
+- He wrote the PRD and information architecture, designed a 14-component system in Figma,
+  then built it with Claude Code in eight days (Next.js, Supabase). Live since
+  September 2026 and used by families, starting with his own. A hospital in his hometown
+  recognised the project with a certificate.
+- What he's working on next: habit. Older parents are set in their routines, so making
+  Sakha part of their day is the open problem.
+
 ### ERA Fit · client project at Appeneure · sole designer
 A premium fitness app for serious lifters that still welcomes beginners: workouts,
 progress tracking and competition in one place. Designed end to end and handed off in a
@@ -148,13 +172,6 @@ and sound from his own library), and he reviews and approves.
 ---
 
 ## OTHER WORK (not featured on the site, fine to mention if asked)
-
-- **Sakha** (live at sakha.dhairya.work): a health companion that helps families stay
-  involved in their elderly parents' care. It started from seeing his own parents miss
-  medicine doses while he lived away from home. Research was conversations with 5 adult
-  children supporting parents from afar, 3 parents on daily medicines and 2 doctors.
-  He built it as a progressive web app with medication tracking and shared family
-  accounts; it was recognised by a doctor and is used by families. Launched in 2026.
 
 - **OneKey** (at Appeneure, in-house): a voice-first "second brain" app that captures
   thoughts and turns them into structured output, across mobile and a browser extension.
