@@ -297,11 +297,11 @@ body:has(.wk-root) { height: auto; overflow: visible; background: #F4F4F4; }
 .v-phones .k-phone-in img { object-fit: contain !important; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)) drop-shadow(0 24px 30px rgba(0,0,0,.18)); }
 .v-phones .k-island { display: none; }
 
-/* Sakha: three real screens in a row, on the app's own lavender, each with a short caption */
+/* Sakha: three real screens in iPhones, in a row, on the app's own lavender, each with a short caption */
 .v-skp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 48px 44px 40px; border-radius: 24px; background: #F1F1FF; container-type: inline-size; }
 .v-skp figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .v-skp figure:nth-child(2) { margin-top: 44px; }
-.v-skp .sk-dev { width: 100%; max-width: 250px; }
+.v-skp img { display: block; width: 100%; max-width: 250px; height: auto; filter: drop-shadow(0 2px 3px rgba(33,29,120,.12)) drop-shadow(0 22px 28px rgba(33,29,120,.2)); }
 .v-skp figcaption { font: 500 15px/1.35 var(--font-body); color: #3C39B3; text-align: center; max-width: 220px; }
 @media (max-width: 640px) {
   .v-skp { gap: 10px; padding: 26px 14px 22px; border-radius: 18px; }

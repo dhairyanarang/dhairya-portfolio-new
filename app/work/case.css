@@ -339,16 +339,9 @@
 @media (prefers-reduced-motion: reduce) { .cs-stage *, .cs-stage *::before, .cs-stage *::after { animation: none !important; transition: none !important; } .cs-cap { opacity: 1; transform: none; } }
 
 /* ═════════ Sakha ═════════ */
-/* a phone drawn in CSS around a real screen; every size in cqw so it scales with its stage */
-.sk-dev { position: relative; aspect-ratio: 390 / 844; padding: 3.2%; border-radius: 15% / 7%; background: #0E0E0E;
-  box-shadow: 0 0 0 1px #2C2C2C inset, 0 3cqw 5cqw -2cqw rgba(33, 29, 120, .35); }
-.sk-dev-in { position: absolute; inset: 3.2%; border-radius: 12.4% / 5.8%; overflow: hidden; background: #F8F8FF; }
-.sk-dev-in img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.sk-dev-island { position: absolute; top: 2.6%; left: 50%; width: 31%; height: 3.1%; margin-left: -15.5%; border-radius: 99px; background: #0E0E0E; }
 .sk-trio { position: absolute; inset: 0; --cx: 50cqw; }
 .sk-hero.t .sk-trio { --cx: 30cqw; }
-.sk-trio .sk-dev { position: absolute; left: calc(var(--cx) - 10.5cqw); top: 9cqw; width: 21cqw;
-  transform: translateX(calc(var(--i) * 17cqw)) translateY(calc(var(--i) * var(--i) * 2.6cqw)) rotate(calc(var(--i) * 7deg));
+.sk-trio img { position: absolute; left: calc(var(--cx) - 10.5cqw); top: 8cqw; width: 21cqw; filter: drop-shadow(0 .3cqw .5cqw rgba(33,29,120,.18)) drop-shadow(0 3cqw 4cqw rgba(33,29,120,.28));
+  transform: translateX(calc(var(--i) * 16cqw)) translateY(calc(var(--i) * var(--i) * 2.6cqw)) rotate(calc(var(--i) * 7deg));
   animation: era-float 6s calc(var(--i) * -1.4s) ease-in-out infinite; }
-.sk-trio .sk-dev:nth-child(2) { z-index: 2; top: 5.5cqw; }
-@media (prefers-reduced-motion: reduce) { .sk-trio .sk-dev { animation: none; } }
+.sk-trio img:nth-child(2) { z-index: 2; top: 4.5cqw; }

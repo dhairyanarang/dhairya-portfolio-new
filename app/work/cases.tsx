@@ -290,9 +290,7 @@ const sakha: Case = {
       { t: 'Updates that arrive on time', before: 'Family updates took up to 53 seconds to arrive.', after: 'Under a second, with a timer as the safety net.' },
     ],
   },
-  results: [{ n: '1', l: 'tap to confirm a dose' }, { n: '2', l: 'languages, Hindi and English' }, { n: '30', l: 'curated videos in the Library' }, { n: '8', l: 'days from first commit to launch' }],
   resultsNote: 'A hospital in my hometown recognised the project with a certificate. The open problem now is habit: parents are set in their routines, so making Sakha part of their day is what I’m working on next.',
-  footnote: 'The screens are the live app’s own code, shown with sample data. Sakha keeps records and reminders; it does not give medical advice.',
 }
 
 const era: Case = {

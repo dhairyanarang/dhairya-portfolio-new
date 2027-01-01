@@ -33,7 +33,6 @@ export type Case = {
   resultsNote?: string
   wins?: { t: string; d: string }[]  // what changed, in words, when numbers would say less
   note?: string                  // small print at the end
-  footnote?: string              // small print shown on the page, under the outcome
   iteration?: {
     kicker?: string
     title: string
